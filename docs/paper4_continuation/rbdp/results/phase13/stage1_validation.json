@@ -1,0 +1,22 @@
+{
+ "hz_vs_eprob": {
+  "n": 400,
+  "max_abs_diff": 2.3592239273284576e-16
+ },
+ "smt": {
+  "cases": 300,
+  "max_projection_diff": 9.672262990526569e-12,
+  "threshold_mismatches": 0.0
+ },
+ "supermartingale_max_excess": {
+  "CR-E@0.05": 0.002252304675907521,
+  "WSR-aG@0.05": 8.881784197001252e-16,
+  "WSR-PE@0.05": 1.7763568394002505e-15,
+  "CR-E@0.1": 0.0010135092707018178,
+  "WSR-aG@0.1": 8.881784197001252e-16,
+  "WSR-PE@0.1": 1.7763568394002505e-15,
+  "HZ": 0.0
+ },
+ "passed": true,
+ "note": "CR-E is an e-process dominated by an exponential supermartingale (Choe & Ramdas 2024), not itself a supermartingale, so the one-step check is informational for it; its validity is certified by the exact worst-case adaptive risk of every deployed CR-E policy."
+}

@@ -1,0 +1,65 @@
+% Appendix: the cost of an evidence bar (added 2026-11-28). Input at the end of app_structure.tex;
+% uses Steps 1--5 and equations (E.4)--(E.6) there. Numbers: scripts/paper4_continuation/rbdp/evidence_gap/
+% and docs/paper4_continuation/rbdp/results/evidence_gap/. Figure: fig_stake1_gap.py --paper.
+\subsection{What waiting for evidence costs}
+\label{app:evidence}
+
+Under the adaptive null a learner may switch after an incumbent win, as long as it does so no more often than after a challenger win (Corollary~\ref{cor:oneconstraint}). A test that switches as soon as its wealth first reaches a threshold above its start cannot: it switches only after the challenger has won. We bound what that costs on the symmetric anti-persistent chain, with $d=1$, $c=k=0$ and $q=1/2$.
+
+\begin{definition}[Evidence bar]
+A strategy has \emph{evidence bar} $m\ge1$ if, on every path, its first promotion comes after at least $m$ released labels, the latest of which is a challenger win. Let $\Delta_m$ be the smallest cost of a strategy with evidence bar $m$ and adaptive risk at most $\alpha$, minus $\Vc$.
+\end{definition}
+
+The query rule, the randomisation and everything after the first promotion are unrestricted. Consider an e-process gate: its wealth starts at $1$, is multiplied on each queried label by a predictable factor $f(Y)\ge0$ with $(1-p)f(0)+pf(1)\le1$ for all $p\in[0,1/2]$, and it promotes, if at all, at a decision at which the wealth is at least $\theta>1$. Taking $p=0$ and $p=1/2$ gives $f(0)\le1$ and $f(1)\le2$. So the wealth rises only on a win and at most doubles, and the gate needs at least $\lceil\log_2\theta\rceil$ released labels. A \emph{first-crossing} gate promotes only at the first decision at which the wealth reaches $\theta$; its latest label is then a win. The \emph{stake-1} gate ($f(0)=0$, $f(1)=2$) may wait, since one loss ends its wealth. Both have evidence bar $\lceil\log_2\theta\rceil$, whatever the query rule or the mixing with never-promote, and for first-crossing gates whatever the bets. The condition $\theta>1$ matters: a threshold at the starting wealth promotes without evidence.
+
+\begin{theorem}[Cost of an evidence bar]
+\label{thm:evidence}
+Let the chain be symmetric and anti-persistent, $r=2\eta-1\in(0,1)$, $g=(1-2e)^2\in(0,1)$, $d=1$, $c=k=0$.
+\begin{enumerate}
+\item ($B\in\{1,2\}$, $\alpha\le1/2$, every such chain.)
+\[
+\lim_{T\to\infty}\Delta_1=\frac{\alpha gr}{2(1+r)},
+\]
+attained in the limit by the stake-1 gate with $\theta=2$.
+\item (Any $B\ge1$, $0<r<r_0(B)=1/[16(B+2)(6B^3+3B+2)]$, $\alpha\in(0,1]$, $T\ge3B$, $1\le m\le B$.) Every strategy with evidence bar $m$ and i.i.d.\ risk at most $\alpha$ costs at least $\Vc+\alpha gr(\tfrac m2-\tfrac1{16})$. Every strategy with that risk whose first promotion comes after at least $m$ released labels, the latest of either value, costs at least $\Vc+\alpha gr(\tfrac m2-\tfrac{17}{16})$.
+\item (As in part~2, with $\alpha\le2^{-m}$.) $\Delta_m\le\alpha gr\big(\tfrac m2+\tfrac1{2(B+2)}+\tfrac18\big)$, and a stake-1 gate with $\theta=2^m$ meets this bound.
+\end{enumerate}
+\end{theorem}
+
+For $B\le2$ the limit in part~1 equals that of the premium $\Gamma$ (Theorem~\ref{thm:premium}(1),(2)). It also gives the share of RB-DP's value of information that the $\theta=2$ gate loses at $B=2$, $(1-r)/(2(1+r))$: this predicts the captured shares $0.750$ and $0.833$ of the e-process gate at $\eta\in\{2/3,3/4\}$ in Table~\ref{tab:e4}, and gives $0.944$ at $\eta=9/10$ against $0.943$ at $T=32$. Part~2 covers even gates calibrated only against the i.i.d.\ null, and in its region the first bound does not depend on $B$: RB-DP's absolute advantage over a test that waits for evidence stays at least $\alpha gr\cdot7/16$ as labels are added. The bound grows linearly in the bar. A first-crossing or stake-1 gate with $1<\theta\le2^B$ pays at least $\alpha gr(\tfrac12\lceil\log_2\theta\rceil-\tfrac1{16})$, and a batch test that queries all $B$ labels before deciding pays at least $\alpha gr(\tfrac B2-\tfrac{17}{16})$, which increases with $B$. For $\alpha\le2^{-m}$, part~3 shows that the order $m/2$ is exact. Part~2's region, like that of Theorem~\ref{thm:premium}(4), shrinks as $B^{-4}$.
+
+\paragraph{Proof of part 1.} A gain is a cost saving against never promoting. A strategy is a mixture of pure plans, and gain and i.i.d.\ risk are linear in the mixture. A plan with zero risk never promotes and gains nothing, and the i.i.d.\ risk is at most the adaptive risk. So the value of information of the class is at most $\alpha$ times the largest ratio of gain to i.i.d.\ risk over pure plans with evidence bar $1$. We use the notation of Lemmas~\ref{lem:M41} and~\ref{lem:M42} and put $u=gr/(1-r^2)$.
+
+$B=1$: the plan promotes only after $Y_\tau=1$, so its risk is $1/2$ and its gain at most $\bar G_1/2$, with ratio at most $\bar G_1\le ru$. Query at $1$ and, if $Y_1=1$, promote at $3$ (the gain of round $2$ is negative); mix with never-promote with probability $2\alpha$. This attains the ratio $\bar G_1$, and $\bar G_1\to ru$. By Lemmas~\ref{lem:N1} and~\ref{lem:pre}, $\mathrm{VOI}_{\mathrm{causal}}=\alpha(\bar G_0+\bar G_1)/2\to\alpha(1+r)u/2$.
+
+$B=2$: let the first query be at $\tau$. The ratio of a plan is at most the larger of its two branch ratios (gain over risk, given $Y_\tau=y$). A branch that promotes does so either before the second label is released, which needs $y=1$ and is worth at most $\bar G_1^\infty+v_1=\tfrac{1+3r}2u$ per unit risk, or only after a second label $Y=1$, with branch risk $1/2$ and ratio at most $(1+\epsilon_y\rho^\delta)ru\le(1+r)ru$ by Lemma~\ref{lem:M41}. Since $\tfrac{1+3r}2-(1+r)r=\tfrac{(1-r)(1+2r)}2>0$, every ratio is at most $\tfrac{1+3r}2u$. The stake-1 plan ``query at $1$; if $Y_1=1$ promote at $3$, query again at $1+\delta$ with $\delta\ge2$ and follow the sign of the gain'' has risk $1/2$ and ratio $H_1(\delta;T)\to\tfrac{1+3r}2u$ as $\delta,T-\delta\to\infty$; mix it with never-promote with probability $2\alpha$. By the proof of Theorem~\ref{thm:premium}(2), $\mathrm{VOI}_{\mathrm{causal}}\to\alpha(1+r)u$.
+
+In both cases $\Delta_1$ tends to $\alpha u(1-r)/2=\alpha gr/(2(1+r))$. \hfill$\square$
+
+\paragraph{Proof of part 2.} Steps 1--4 of the proof of Theorem~\ref{thm:premium}(4) use $g<1$ and not $2/5<g<1/2$.
+
+\emph{What RB-DP gets.} Promote at time $1$ with probability $\alpha$ and otherwise do nothing; the adaptive risk is $\alpha$. After promoting, query at $u_i=3i-2$, $i=1,\dots,B$, and play the sign of the posterior gain. Let $x_i$ be the spin mean at $u_i$ before that query. Then $x_1=0$ and $x_{i+1}=\rho^3\psi_{S_i}(x_i)$. By induction $|x_i|\le a$, since $|\psi_s(x)|\le2a/(1+a^2)$ for $|x|\le a$ and $2r^3<1$; hence $\E|x_{i+1}|=r^3a$. By (E.4), the query at $u_i$ raises the expected gain of round $u_i+1\le T$ by $\tfrac{gr}2(1-|x_i|/a)$ from a nonnegative value. Summing over $i$,
+\[
+\mathrm{VOI}_{\mathrm{causal}}\ge\frac{\alpha gr}{2}\big[B-(B-1)r^3\big].
+\tag{E.7}
+\]
+
+\emph{What the gate gets.} Fix its private seed. Each first-promotion leaf $h$ has $m_h\ge m$ released labels, so at most $B-m$ queries remain; gain before promotion is zero. The leaf has probability $2^{-m_h}D_{m_h}$ under the alternative and $2^{-m_h}$ under the i.i.d.\ null. The leaves are disjoint, so the gain of the seed is at most its i.i.d.\ risk times $\max_hD_{m_h}V(h)$. If the latest label is a win, (E.5) gives $D_{m_h}V(h)\le gr\,[(B-m)/2+H_Br]$. Averaging over the seed, the gain is at most $\alpha gr\,[(B-m)/2+H_Br]$. Subtracting from (E.7), the extra cost is at least $\alpha gr\,[\tfrac m2-\tfrac{(B-1)r^3}2-H_Br]$, and $r<r_0(B)$ makes the last two terms together smaller than $1/16$. Without the condition on the latest label, (E.5) carries an extra $1$. \hfill$\square$
+
+\paragraph{Proof of part 3.} With probability $\alpha2^m\le1$ run the following, and otherwise never promote. Query at $3i-2$, $i=1,\dots,m$, as long as every label is a win; after the $m$th win promote at $3m$, where the posterior gain $a\rho^2\psi_{+1}(x_m)$ is positive ($x_m$ is the spin mean before the $m$th query); then query at $3m-2+3j$, $j=1,\dots,B-m$, and play the sign of the posterior gain. An adaptive null gives $m$ queried wins probability at most $2^{-m}$, so the risk is at most $\alpha$. The all-wins history has alternative probability $2^{-m}D_m$ with $D_m\ge1-2B^2r$ (Step 2), so the gain is at least $\alpha D_mV$, where $V$ is the value of the continuation. As above, $|x|\le2ar^3$ at the first query after promotion and $\E|x|=r^3a$ at later ones, so by (E.4) $V\ge(B-m)\tfrac{gr}2(1-2r^3)$; all gains used fall in rounds up to $3B-1\le T$. Hence the gain is at least $\alpha gr\,[(B-m)/2-B^3r-Br^3]$. By (E.6), $\mathrm{VOI}_{\mathrm{causal}}\le\alpha gr\,[C_B+(B+1)H_Br]$ with $C_B=\tfrac B2+\tfrac1{2(B+2)}$; (E.6) holds for every $\alpha$. Subtracting,
+\[
+\Delta_m\le\alpha gr\Big[\frac m2+\frac1{2(B+2)}+(B+1)H_Br+B^3r+Br^3\Big],
+\]
+and the last three terms are below $1/8$. \hfill$\square$
+
+\paragraph{Numerical check.} We solved the restricted programmes exactly on reachable beliefs. Part~1 holds to $10^{-6}$ for $\eta\in\{0.6,2/3,3/4\}$ and to $3\times10^{-4}$ for $\eta=9/10$ at $T=32$. In the region of parts~2--3 ($B\le4$, $T=3B$, three values of $g$ and of $\alpha$) all bounds hold, and for $\alpha\le2^{-m}$ the extra cost of the best strategy with evidence bar $m$ is within $10^{-3}\alpha gr$ of $\alpha gr\,m/2$.
+
+\paragraph{Larger budgets: the advantage grows.} At stronger dependence we measure the gap between RB-DP and the best stake-1 gate over every query rule, threshold $2^k$ and mixing, for budgets up to $16$ (Figure~\ref{fig:stake1gap}). A pure stake-1 plan with threshold $2^k$ has risk $2^{-k}$ under both nulls, so the best gate is the upper concave envelope of the points (risk, largest gain) over $k$ and the origin. At $T=100$ the gap stays at the value of part~1, to within $10^{-4}$, up to $B=10,6,2$ for $\eta=2/3,3/4,9/10$, and then increases, reaching $0.022$, $0.133$ and $2.44$ at $B=16$: $8\%$, $18\%$ and $43\%$ of RB-DP's value of information.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_stake1_gap}
+\caption{RB-DP's advantage over the best calibrated stake-1 e-process gate persists and then grows with the label budget ($e=1/10$, $\alpha=1/10$, $c=k=0$, $d=1$, symmetric chains). (a) Gap in value of information, in units of one round's loss; dotted: $\alpha gr/(2(1+r))$. (b) The gap as a share of RB-DP's value of information. RB-DP values are exact costs of its policy (belief-interpolation brackets at most $1.2\times10^{-3}$).}
+\label{fig:stake1gap}
+\end{figure}
+\FloatBarrier

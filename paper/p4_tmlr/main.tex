@@ -1,0 +1,1031 @@
+% Paper 4, ICML 2026-format draft (converted from the TMLR draft 2026-11-23).
+% Every number in this file is copied from the result records named in the comment above each table
+% (docs/paper4_continuation/...). See DRAFT_STATUS.md for open items before submission.
+\documentclass{article}
+\usepackage{microtype,graphicx,booktabs,url,amsmath,amssymb,amsfonts,amsthm}
+\usepackage[hypertexnames=false]{hyperref}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{icml2026}
+\usepackage{longtable,placeins,multirow}
+\usepackage{enumitem}
+\usepackage{xcolor}
+
+\theoremstyle{plain}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\one}{\mathbb{1}}
+\newcommand{\Vc}{V^\star_{\mathrm{causal}}}
+\newcommand{\Vi}{V^\star_{\mathrm{IID}}}
+\newcommand{\rhoG}{\rho_\Gamma}
+\newcommand{\pos}{\mathrm{pos}}
+\newcommand{\Ncaus}{\mathcal{N}_{\mathrm{causal}}}
+% Draft marker for items still to be ported from the research notes. Set \drafttrue to \draftfalse to hide.
+\newif\ifdraft \draftfalse
+\newcommand{\draftnote}[1]{\ifdraft{\color{red}[Draft: #1]}\fi}
+
+\raggedbottom
+\icmltitlerunning{Safe Model Promotion against Adaptive Nulls}
+
+\begin{document}
+\twocolumn[
+\icmltitle{Safe Model Promotion against Adaptive Nulls:\\ Exact Risk-Budget Dynamic Programming}
+\icmlsetsymbol{equal}{*}
+\begin{icmlauthorlist}
+\icmlauthor{Anonymous Authors}{anon}
+\end{icmlauthorlist}
+\icmlaffiliation{anon}{Anonymous Institution}
+\icmlcorrespondingauthor{Anonymous Authors}{anon@example.com}
+\icmlkeywords{model promotion, adaptive null, constrained POMDP, dynamic programming, type-I error}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+We study when to replace a deployed model with a challenger, using a small budget of labels bought on rounds where the two disagree. A challenger that is no better must be promoted with probability at most $\alpha$. We ask for this under an \emph{adaptive} null, where the challenger's chance of winning a disagreement may change with the history but never exceeds one half. Gates calibrated against the usual i.i.d.\ null violate it: their worst-case adaptive risk reaches $4\alpha$ on synthetic chains and $8\alpha$ on real sequences. For one-round label delay and a hidden-Markov alternative with finitely many regimes, we show that the adaptive-null problem is a dynamic programme on time, belief, remaining labels and a risk budget. It differs from the i.i.d.\ programme by a single constraint. Its value is piecewise linear in the risk budget, with breakpoints on a finite lattice (dyadic for a cap of one half). A finite risk grid is therefore exact, and only belief interpolation remains, with certified bounds. We call the solver risk-budget dynamic programming (RB-DP). The premium paid for adaptive-null safety stays positive at long horizons, settling at 0.05 to 0.40 of the value of information. On 44 real-world sequences from four domains, RB-DP stays within the adaptive budget and costs no more than any of seven causal-safe baselines, while i.i.d.-calibrated policies break the budget on 40. No Kelly betting gate calibrated to the same risk is cheaper, and RB-DP keeps risk $\alpha$ when planned on a misspecified chain. In a held-out replay on 100 promotion datasets, it matches the best safe baseline and is cheaper than the always-valid test, the e-process gate and the fixed-sample test.
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+\label{sec:intro}
+
+A team has a deployed model, the incumbent, and a challenger trained on more recent data. Labels are expensive or arrive late. The two models agree on most inputs, so only the rounds where they disagree say anything about which is better. Teams usually decide with a sequential test: a challenger that is no better should be promoted with probability at most $\alpha$.
+
+This paper asks \emph{which null} that test should control. The textbook choice is the i.i.d.\ null, in which the challenger wins each queried disagreement with probability $1/2$, independently. Under distribution shift this is too narrow, because the challenger's winning rate can drift with the input stream, ahead for a while and then behind. We therefore use the \emph{adaptive} (or causal) null. Here the challenger's chance of winning a queried round, given everything public so far, is at most $1/2$, but it may depend on the history in any way. This is the null class of test supermartingales and anytime-valid inference~\citep{ramdas2023gametheoretic,waudbysmith2024betting}, and a rectangular history-adaptive family in the sense of~\citet{fauss2020minimax}.
+
+Controlling the adaptive null has a price. A gate calibrated to the i.i.d.\ null can spend its risk on label patterns that look unlikely under fair coins but that an adaptive null can force. On 40 of 44 real-world sequences from linguistic, biological, geophysical and model-promotion processes, at least one of three i.i.d.-calibrated gates exceeds the adaptive budget, with worst-case risk reaching $8\alpha$ (Section~\ref{sec:real}). A gate that is safe against every adaptive null must give up some of these patterns, so it promotes later or less often under the alternative. We call the resulting difference in optimal expected cost the \emph{causal-safety premium},
+\[
+\Gamma \;=\; \Vc - \Vi \;\ge\; 0,
+\]
+and measure it relative to the value of information, $\rhoG = \Gamma/(C_0 - \Vi)$, where $C_0$ is the cost of never promoting.
+
+Formally, this is a chance-constrained partially observable Markov decision process (POMDP) whose constraint must hold against an adaptive adversary. Risk-constrained planning~\citep{ono2015chance} and continuously monitored A/B tests~\citep{johari2022always} share this structure. Two questions were open. The first was computational: no algorithm could find the adaptive-null optimum beyond toy horizons. Anytime-valid gates such as e-processes control adaptive risk but do not optimise cost under a label budget. Chance-constrained POMDP planners optimise cost, but under i.i.d.\ calibration. Minimax sequential tests against rectangular nulls~\citep{fauss2020minimax} leave out hidden-state alternatives and query budgets. The previous exact method, a sequence-form constraint-generation solver~\citep{bosansky2014exact}, timed out at $T=16$ with $B=3$ labels. The second question was whether the premium matters at realistic horizons or vanishes as the horizon grows.
+
+\paragraph{Contributions.}
+\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item \textbf{Exact reduction (Theorem~\ref{thm:reduction}).} With one-round label delay and a hidden-Markov alternative with any finite number of regimes, the adaptive-null problem becomes a Markov decision problem. Its state is time, belief, remaining labels and a risk budget $w$, the worst-case probability of ever promoting from here on. It differs from the i.i.d.\ programme by one constraint (Corollary~\ref{cor:oneconstraint}). Its risk-to-go is the smallest test supermartingale that certifies the gate (Proposition~\ref{prop:supermart}). Risk budgets as state are established~\citep{chow2013stochastic,ho2024recursively}; what is new is cost under the alternative with risk over the adaptive nulls. We call the solver risk-budget dynamic programming, RB-DP (Figure~\ref{fig:overview}).
+\item \textbf{Risk lattice (Theorem~\ref{thm:lattice}).} The value is convex and piecewise linear in $w$, with every breakpoint in a finite lattice that depends only on the null's cap $q$ and the remaining labels $n$: $\{k/2^n\}$ for $q=1/2$, within $\{k/b^n\}$ for rational $q=a/b$ (Corollary~\ref{cor:finite}). To our knowledge this is the first exact finite representation of a risk-budget coordinate; only belief interpolation remains, with a certified sandwich $L\le V^\star\le U$.
+\item \textbf{The i.i.d.\ design is unsafe.} Where the optima differ, the i.i.d.-optimal policy has adaptive risk $1.33\alpha$ to $4\alpha$ (Table~\ref{tab:e4}).
+\item \textbf{The premium at long horizons.} RB-DP follows $\rhoG(T)$ to $T=200$. On three anti-persistent chains the premium settles between 0.05 and 0.33 for $B\le6$ (Table~\ref{tab:e3}), at or above every bound of Theorem~\ref{thm:premium}. It lies between 0.14 and 0.40 for $6\le B\le16$ (Table~\ref{tab:largeB}). With three or four regimes it is positive in all 121 cells.
+\item \textbf{Cross-domain evaluation.} The theory assumes only a hidden-Markov alternative, so we evaluate RB-DP on 44 structured real-world sequences from four domains: 23 linguistic, 5 protein, 4 geyser and 12 model-promotion streams, with both anti-persistent and persistent dependence. In all 528 in-model settings RB-DP is safe and never more expensive than any of seven causal-safe baselines, including the always-valid mixture sequential probability ratio test (mSPRT). The i.i.d.-calibrated policies break the adaptive budget on 40 of the 44 sequences. For model promotion itself, a held-out replay on 9{,}525 real windows from 100 promotion datasets shows that RB-DP matches the best safe baseline at $B=4$ (Table~\ref{tab:replay}) and is cheaper at $B=6$ (Table~\ref{tab:robust}), so safety against the adaptive null comes at no measurable cost.
+\end{enumerate}
+
+
+%=====================================================================
+\section{Problem setup}
+\label{sec:setup}
+
+\paragraph{Rounds and losses.} We index the disagreement rounds by $t=1,\dots,T$ and drop the rest. Let $Y_t\in\{0,1\}$ indicate that the challenger wins round $t$. Before promotion the operator pays the incumbent's loss $\PP(Y_t=1\mid\cdot)$ per round. After promotion it pays the challenger's loss $1-\PP(Y_t=1\mid\cdot)$. The action $A_t\in\{0,1\}$ selects the deployed model, with $A_0=0$.
+
+\paragraph{Labels.} At each round the learner may query $Y_t$ at cost $c\ge 0$, with at most $B$ queries in total (a hard pathwise budget). A label queried at $t$ is released before the decision at $t+d$. Every change of action costs $k\ge 0$. Rollback and re-promotion after the first promotion are allowed.
+
+\paragraph{Alternative.} The alternative is a hidden Markov model (HMM) with finitely many regimes: a hidden chain $S_t$ drives the labels, $Y_t\sim\mathrm{Bernoulli}(e_{S_t})$. The learner's belief $\beta_t$, the law of $S_t$ given the released labels, is updated by the forward filter, and $\pos(\beta)=\sum_s\beta_s e_s$ is the predicted probability that the challenger wins. Section~\ref{sec:method} allows any number of regimes. The premium theory, most experiments and the real-data fits use two, with $\PP(S_{t+1}=1\mid S_t=0)=\eta_{01}$, $\PP(S_{t+1}=0\mid S_t=1)=\eta_{10}$ and $e_0<1/2<e_1$; state 1 is a regime in which the challenger is better, and $\beta_t=\PP(S_t=1\mid\cdot)$ is a scalar. The expected cost of a strategy under the alternative is $C(\sigma)$; never promoting costs $C_0=\sum_t\E[\pos(\beta_t)]$.
+
+\paragraph{Nulls and risk.} The risk of a strategy is the probability of a \emph{first promotion} under a null. After the first promotion the learner is free; the guarantee is about the decision to switch.
+
+\begin{definition}[Adaptive null]
+\label{def:null}
+An adaptive (causal) null $\nu$ with cap $q\in(0,1)$ assigns to each queried round a conditional probability $p_t=\PP_\nu(Y_t=1\mid\mathcal{H}_t,\text{query at }t)\in[0,q]$, where $\mathcal{H}_t$ is the public history: past queries, released labels and the fact that no promotion has happened. It does not see the learner's private random coins. $\Ncaus$ is the set of all such $\nu$. The i.i.d.\ null fixes $p_t=q$. Our default is $q=1/2$, a challenger that is no better; $q>1/2$ asks it to win by a margin. The guarantee is conditional, as in anytime-valid inference: a challenger that is worse on average but ahead given some histories lies outside $\Ncaus$.
+\end{definition}
+
+\begin{definition}[Problems and premium]
+For $X\in\{\mathrm{causal},\mathrm{IID}\}$,
+\begin{align*}
+V^\star_X=\;&\min_{\sigma}\;C(\sigma)\quad\text{subject to}\\
+&\sup_{\nu\in\mathcal{N}_X}\PP_{\nu,\sigma}(\text{first promotion})\le\alpha,
+\end{align*}
+with $\mathcal{N}_{\mathrm{IID}}$ the single i.i.d.\ null. Because the i.i.d.\ null is in $\Ncaus$, $\Gamma=\Vc-\Vi\ge 0$. We write $\mathrm{VOI}_X=C_0-V^\star_X$ and $\rhoG=\Gamma/\mathrm{VOI}_{\mathrm{IID}}=1-\mathrm{VOI}_{\mathrm{causal}}/\mathrm{VOI}_{\mathrm{IID}}\in[0,1]$ when $\mathrm{VOI}_{\mathrm{IID}}>0$ (VOI: value of information).
+\end{definition}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/fig_bites.pdf}
+\caption{Two gates that look equally safe under fair coins. The adaptive null cannot raise the risk of Gate 1, but doubles that of Gate 2. Conceptual, $q=1/2$.}
+\label{fig:bites}
+\end{figure}
+
+\paragraph{Why the adaptive null bites.} Compare two one-label strategies (Figure~\ref{fig:bites}). The first promotes if the challenger wins the queried round ($Y=1$). The second promotes if it loses ($Y=0$). Under fair coins both have risk $1/2$. An adaptive null cannot push $\PP(Y=1)$ above $1/2$, so the first strategy's risk stays $1/2$. But it can set $p=0$, which makes $Y=0$ certain and gives the second strategy risk 1. Such strategies do arise. In an anti-persistent regime, a round won by the incumbent predicts that the challenger will soon be ahead, and the i.i.d.-optimal plan promotes on such events.
+
+%=====================================================================
+\section{RB-DP: an exact dynamic programme with a risk budget}
+\label{sec:method}
+
+Throughout this section $d=1$: at every decision the learner has seen every label it has queried. A \emph{pre-promotion history} $h$ at time $t$ lists the past query decisions and released labels. It determines the belief $\beta(h)$ and the remaining budget $n(h)$.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_overview.pdf}
+\caption{How RB-DP works. (a) Schematic: on disagreement rounds up to $B$ labels can be bought, giving a stream such as $Y=0\,0\,?\,?\,1\,?$ (? = not queried). (b) RB-DP filters a two-state hidden regime and carries $(t,\beta,n,w)$, $w$ the risk budget. After a query the adversary picks $p\in\{0,1/2\}$ and the budget $w'$ splits into $w_0,w_1$; the adaptive null adds the cap $w_0\le w'$ (Theorem~\ref{thm:reduction}). (c) Computed value of information $C_0-W$ at $t=1$, $n=3$, over beliefs $\beta$ and budgets $w\le0.3$ (same cell as Figure~\ref{fig:lattice}): adaptive null (blue surface) below the i.i.d.\ null (red wireframe); the gap is the premium. The green points are one run of the extracted policy, the run shown in (a), projected onto the $t=1$ surface; its risk budget is spent from $s_3$ on.}
+\label{fig:overview}
+\end{figure*}
+
+\subsection{The worst-case risk-to-go}
+
+At each pre-promotion history $h$, a behavioural strategy $\sigma$ gives a probability $\pi(h)$ of promoting now and, if it does not promote, a probability $\kappa(h)$ of querying. Let $R_\sigma(h)=\sup_{\nu\in\mathcal{N}_X}\PP_{\nu,\sigma}(\text{promotion at some time}\ge t\mid h)$ be its worst-case risk-to-go. Write $h\cdot\varnothing$ and $h\cdot y$ for the successors after no query and after a query with label $y$.
+
+\begin{lemma}[Risk recursion]
+\label{lem:risk}
+Let $d=1$, and let the learner draw fresh private coins at each step, which the null does not see. With $m(a,b)=\max\{a,(1-q)a+qb\}$ for the adaptive class and $m(a,b)=(1-q)a+qb$ for the i.i.d.\ null, and $R_\sigma\equiv 0$ after $T$,
+\begin{align*}
+R_\sigma(h)=\;&\pi(h)+(1-\pi(h))\Big[(1-\kappa(h))R_\sigma(h\cdot\varnothing)\\
+&+\kappa(h)\,m\big(R_\sigma(h\cdot 0),R_\sigma(h\cdot 1)\big)\Big].
+\end{align*}
+\end{lemma}
+
+The adaptive class is a product over histories, so the null chooses freely at $h$ and in each subtree. After a query the risk-to-go is $(1-p)R_\sigma(h\cdot 0)+pR_\sigma(h\cdot 1)$, which is linear in $p\in[0,q]$. Its supremum is attained at $p=0$ or $p=q$, and this gives $m$, as in robust dynamic programming with rectangular uncertainty~\citep{nilim2005robust,iyengar2005robust}. Both assumptions are needed. At $d=1$ the null knows no label the learner has not seen, and a null that could see a pre-drawn plan would break the recursion (Appendix~\ref{app:proofs}).
+
+\begin{proposition}[The risk-to-go is a test supermartingale]
+\label{prop:supermart}
+Under the assumptions of Lemma~\ref{lem:risk}, fix a strategy $\sigma$ and let $M_t=R_\sigma(h_t)$ before the first promotion and $M_t=1$ from it on. (a) For every $\nu\in\Ncaus$, $(M_t)$ is a supermartingale under $\PP_{\nu,\sigma}$; if $M_1\le\alpha$, then $M_t/\alpha$ is a test supermartingale that reaches $1/\alpha$ at promotion. (b) Some $\nu^\star\in\Ncaus$ makes $(M_t)$ a martingale, so $\sup_{\nu}\PP_{\nu,\sigma}(\text{promotion})=M_1$. (c) Every nonnegative process that is a supermartingale under every $\nu\in\Ncaus$ and equals 1 from promotion on is at least $M_t$ at every $t$.
+\end{proposition}
+
+Every feasible strategy is thus certified by a test supermartingale~\citep{ramdas2023gametheoretic}, and RB-DP picks the cheapest. An e-process gate with wealth $E_t$ has $\alpha E_t\ge M_t$ by (c), so its Ville bound leaves slack that RB-DP spends (proof in Appendix~\ref{app:proofs}).
+
+\subsection{Exact reduction}
+
+By Lemma~\ref{lem:risk}, the past affects future risk in only one way: through how much worst-case promotion probability the continuation may still use. We carry that number as a state.
+
+\begin{definition}[Risk-budget value]
+$W_X(t,\beta,n,w)$ is the infimum of expected alternative cost from time $t$ on, over continuation strategies started unpromoted at belief $\beta$ with $n$ labels left whose worst-case risk-to-go is at most $w$.
+\end{definition}
+
+Let $\beta'$ be the one-step propagated belief, $\beta_y$ the posterior after label $y$ propagated one step, $\PP(y\mid\beta)$ the predictive label probability, and $P(t,n,\beta)$ the optimal cost of promoting at $t$ and playing the unconstrained belief DP afterwards.
+
+\begin{theorem}[Exact reduction, $d=1$]
+\label{thm:reduction}
+Under the assumptions of Lemma~\ref{lem:risk}, $V^\star_X=W_X(1,\beta_1,B,\alpha)$, where $\beta_1$ is the initial belief. Moreover $W_X(T+1,\cdot)=0$ and, for $t\le T$, $W_X(t,\beta,n,\cdot)$ is the lower convex hull on $[0,1]$ of $f(w')=\min\{C_N(w'),C_Q(w')\}$ for $w'<1$ and $f(1)=\min\{C_N(1),C_Q(1),P(t,n,\beta)\}$, where
+\begin{align*}
+C_N(w')&=\pos(\beta)+W_X(t+1,\beta',n,w'),\\
+C_Q(w')&=\pos(\beta)+c+\min_{\substack{m(w_0,w_1)\le w'\\ w_y\in[0,1]}}\ \textstyle\sum_{y}\PP(y\mid\beta)\\
+&\qquad\qquad\times W_X(t+1,\beta_y,n-1,w_y),
+\end{align*}
+and $C_Q\equiv+\infty$ if $n=0$. $W_X$ is nonincreasing and convex in $w$ and concave in $\beta$.
+\end{theorem}
+
+The hull is needed because the learner may randomise between branches and between continuation budgets, as in any chance-constrained problem~\citep{altman1999constrained}.
+
+\begin{corollary}[The premium is one constraint]
+\label{cor:oneconstraint}
+The adaptive and i.i.d.\ programmes differ only in $m$: the adaptive programme adds $w_0\le w'$ to the i.i.d.\ constraint $(1-q)w_0+qw_1\le w'$.
+\end{corollary}
+
+Under the i.i.d.\ null the two branches are averaged. A learner can therefore ``borrow'' risk after $Y=0$ by planning less after $Y=1$ (Figure~\ref{fig:split}, Appendix~\ref{app:extra}). The adaptive null can force $Y=0$ by setting $p=0$, so that branch's budget may not exceed $w'$.
+
+
+\subsection{The risk lattice}
+
+The coordinate $w$ is continuous, but it can be discretised without loss.
+
+\begin{theorem}[Risk lattice]
+\label{thm:lattice}
+Let $q=a/b$ be rational, $L_0=\{0,1\}$ and $L_n=\{(1-q)x+qy:x,y\in L_{n-1}\}$, so that $L_{n-1}\subseteq L_n\subseteq\{k/b^n\}$. For $X\in\{\mathrm{causal},\mathrm{IID}\}$ and every $t,\beta,n$, $W_X(t,\beta,n,\cdot)$ is piecewise linear with all breakpoints in $L_n$. For $q=1/2$, $L_n=D_n=\{k/2^n:k=0,\dots,2^n\}$.
+\end{theorem}
+
+The proof is a backward induction (Appendix~\ref{app:lattice}). The no-query branch inherits its breakpoints from the next layer. In the i.i.d.\ query branch the constraint is tight, and $C_Q$ is the infimal convolution of the two continuation values, rescaled by $1-q$ and $q$. Its breakpoints are partial sums of piece lengths and have the form $(1-q)x+qy$ with $x,y\in L_{n-1}$. One query therefore adds one level of the lattice (one bit when $q=1/2$). In the adaptive branch, the extra cap $w_0\le w'$ starts or stops binding only where the minimising staircase crosses the diagonal $w_0=w_1$, and these crossings lie in $L_{n-1}$. Finally, taking a lower convex hull adds no breakpoints. Figure~\ref{fig:lattice} (Appendix~\ref{app:extra}) shows the kinks on a computed cell. As a check, on 200 random cells with two to four regimes and $q$ from $1/3$ to $3/4$, solved in exact rationals, the value matches an LP over the full strategy tree to $1.8\times10^{-15}$ and no breakpoint leaves $L_n$ (Appendix~\ref{app:lattice}).
+
+
+\begin{corollary}[Exact finite programme]
+\label{cor:finite}
+Let $q=1/2$, let $N$ be a multiple of $2^B$ and restrict every risk budget to $\{j/N\}$. The restricted programme has the same value as $W_X$ at every grid point; at an off-grid $\alpha$, $W_X(\cdot,\alpha)$ is the linear interpolation of its two grid neighbours.
+\end{corollary}
+
+The divisibility matters. A grid of $3d_\alpha$ intervals ($d_\alpha$ the denominator of $\alpha$) was worse than exact in 9 of 40 stress runs (Appendix~\ref{app:stress}). For $q=a/b$ in lowest terms, a uniform grid containing $L_B$ needs $b^B+1$ points instead of $2^B+1$, though $L_B$ itself can be smaller (Appendix~\ref{app:lattice}).
+
+% Source: docs/paper4_continuation/rbdp/results/derandomise_v1.jsonl (scripts/paper4_continuation/rbdp/kstate/run_derandomise.py).
+\paragraph{Randomisation is needed.} A deterministic strategy has adaptive risk in $L_B$. For $q=1/2$ and $\alpha<2^{-B}$, the only deterministic gate within budget therefore never promotes. At $\alpha=1/10$ the best one loses all of RB-DP's value of information for $B\le3$, and 7--90\% of it for $B=4,5,6$ (Table~\ref{tab:derand}).
+
+\subsection{Algorithm and certified bounds}
+
+Algorithm~\ref{alg:rbdp} (Appendix~\ref{app:extra}) uses a belief grid of $G$ points containing 0 and 1, with linear interpolation, and the $w$ lattice of Corollary~\ref{cor:finite} with $N=10\cdot 2^B$.
+
+
+\begin{corollary}[Certified sandwich and cost]
+\label{cor:sandwich}
+The programme has $T(B+1)G(N+1)$ states, and each backward step costs $O(N\log N)$ per belief row. Since $W$ is concave in $\beta$ and the Bellman operator is monotone, belief interpolation gives $L\le V^\star_X$; the extracted policy, run on exact beliefs and evaluated exactly, has cost $U\ge V^\star_X$ if its risk is at most $\alpha$. The only slack is from belief interpolation.
+\end{corollary}
+In the theorems' region (Section~\ref{sec:premium}), $L=U$ to twelve digits.
+
+%=====================================================================
+\section{What the premium looks like}
+\label{sec:premium}
+
+By Corollary~\ref{cor:oneconstraint}, the premium is positive only when the cap $w_0\le w'$ binds at the optimum.
+
+\paragraph{Persistent regimes: no premium at one label.} Suppose the chain is persistent ($\eta_{01}+\eta_{10}\le 1$) and a challenger win is at least as likely as not at every query time. Then at $B=1$ some optimal plan promotes on a monotone event. Such an event has the same risk under every adaptive null as under fair coins, so $\Gamma=0$ (Proposition~\ref{prop:z1}, Appendix~\ref{app:structure}). For $B\ge2$ persistent premia are small. The large ones come from anti-persistence.
+
+\paragraph{Anti-persistent regimes: a premium that does not vanish.} Take the symmetric stationary anti-persistent chain $\eta_{01}=\eta_{10}=\eta\in(1/2,1)$, with $r=2\eta-1$, emissions $(e,1-e)$ and $g=(1-2e)^2$. Here a label that favours the incumbent predicts that the challenger will be better shortly afterwards, so the best i.i.d.\ plan promotes after $Y=0$ with high probability. That is the branch an adaptive null can force. The following results are proved in Appendix~\ref{app:structure}.
+
+\begin{theorem}[Premium bounds; $d=1$ unless stated]
+\label{thm:premium}
+\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item ($B=1$, $d$ odd, $\alpha\le1/2$, $c=k=0$.) $\rhoG$ does not depend on $\alpha$, and $\inf_{T\ge d+1}\rhoG(T)=\lim_T\rhoG(T)=(1-r)/2$.
+\item ($B=2$, $\alpha\le 1/2$, $c=k=0$.) For $d=1$, $\lim_T\rhoG(T)=(1-r)/(3+r)$; for odd $d$, $\liminf_T\rhoG(T)\ge(1-r)/(2(3+r))$.
+\item ($B\le 6$, $c=k=0$, $\alpha=1/10$, $r\in(1/200,1/100)$, $g\in(2/5,1/2)$.) $\rhoG(T)\ge 0.10$ for every $T\ge 20$; the bounds for $B=3,4,5,6$ are $19/101$, $13/84$, $40/303$ and $13/118$ (computer-assisted: exact rational enumeration).
+\item (Any fixed $B\ge 1$, $c=k=0$, $\alpha=1/10$, $2/5<g<1/2$, $0<r<1/[16(B+2)(6B^3+3B+2)]$.) $\rhoG(T)\ge 3/[8(B+2)]$ for every $T\ge 3B$.
+\end{enumerate}
+\end{theorem}
+
+Part 4's region shrinks as $B^{-4}$. Outside these regions RB-DP traces the premium numerically (Section~\ref{sec:e3}), at or above every bound. Appendix~\ref{app:evidence} bounds the cost of waiting for a challenger win (Theorem~\ref{thm:evidence}). Numerically, RB-DP's advantage over the stake-1 e-process gate grows with $B$ at larger budgets.
+
+%=====================================================================
+\section{Synthetic experiments}
+\label{sec:synthetic}
+
+All cells in this section use $d=1$. Solver: lattice mode, $N=10\cdot2^B$, $G=401$ unless stated, double precision.
+
+\subsection{Agreement with certified optima}
+\label{sec:e1}
+
+We compared RB-DP with an exact sequence-form solver. No bound was violated on 190 certified cells ($B\le4$, $T\le16$; asymmetric chains and costs included), and 60 certified premium cells agree on $\rhoG$ to $4.2\times10^{-13}$. An independent solver reproduced the exact optimum on 10 cells to $1.3\times10^{-15}$. It also verified Theorem~\ref{thm:lattice} in exact rational arithmetic on 45{,}768 value rows with no breakpoint off the dyadic grid.
+
+\subsection{Scaling}
+\label{sec:e2}
+
+
+Run time is linear in $T$ (0.6\,s at $T=16$ to 8.3\,s at $T=256$, with $B=3$) and exponential in $B$ (0.2\,s at $B=1$ to 122\,s at $B=8$, with $T=32$), as Corollary~\ref{cor:sandwich} predicts (Table~\ref{tab:scaling}, Appendix~\ref{app:extra}). On a $T=16$, $B=3$ cell where the exact solver timed out at 3{,}600\,s, RB-DP takes 0.4\,s with $L=U$ to twelve digits. A sparse variant stores only hull vertices (Appendix~\ref{app:sparse}). It matches the dense tables to $10^{-14}$, is 70 times faster at $B=9$ and solves $B=16$.
+
+% Source: docs/paper4_continuation/rbdp/results/uniform_grid_baseline_random_v1.jsonl, uniform_grid_baseline_v1.jsonl (scripts/paper4_continuation/rbdp/baselines/).
+\paragraph{Against a uniform risk grid.} The usual uniform grid $\{j/M\}$ for a risk-to-go state is not reliably exact. On 40 random cells with costs, it gives a costlier policy than RB-DP in 4 to 7 cells at every grid size tried, by up to 19\% of the value of information. It certifies only to median gaps of 0.02 to 0.13 (Appendix~\ref{app:grid}).
+
+\subsection{The premium at long horizons}
+\label{sec:e3}
+
+
+For every $B\le6$ and $\eta\in\{2/3,3/4,9/10\}$, $\rhoG(T)$ stays positive and flattens (Figure~\ref{fig:premium}, Table~\ref{tab:e3}, Appendix~\ref{app:curves}). From $T=64$ on, consecutive values agree to $5\times10^{-4}$ for $\eta\in\{2/3,3/4\}$. For $\eta=9/10$ they drift down by at most $3\times10^{-3}$ to $T=100$. The absolute premium $\Gamma$ levels off as well, at 0.008 to 0.48 of one round's loss (Table~\ref{tab:e3}). In every cell of Table~\ref{tab:e3} the i.i.d.-mode policy has adaptive risk 0.2 to 0.4 against $\alpha=0.1$, and RB-DP's sits at 0.1000. From $B=6$ to $B=16$, $\rhoG$ stays between 0.14 and 0.40 and $\Gamma$ grows with $B$ (Table~\ref{tab:largeB}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_premium.pdf}
+\caption{Relative premium $\rhoG$ against horizon $T$ for label budgets $B=1,\dots,6$ (and $B=7,8$ for $\eta=3/4$), symmetric anti-persistent chains with switching probability $\eta$, $e=1/10$, $\alpha=1/10$, $c=k=0$, $d=1$; 223 solver cells. Dashed red: the limits of Theorem~\ref{thm:premium}(1) and (2) for $B=1,2$, on which the curves settle.}
+\label{fig:premium}
+\end{figure*}
+
+\paragraph{Agreement with the theory.} The computed $\rhoG$ matches Theorem~\ref{thm:premium}(1) to $2.3\times10^{-12}$ ($T\le200$) and the $B=2$ limit of part 2 to $1.1\times10^{-6}$ ($T=100$). In the region of part 3 it is 0.2470, 0.1975, 0.1645, 0.1409 for $B=3,\dots,6$, above the proved 0.1881, 0.1548, 0.1320, 0.1102.
+
+% Source: docs/paper4_continuation/rbdp/results/kstate_premium_v{1,2}.jsonl (scripts/paper4_continuation/rbdp/kstate/).
+\paragraph{Three and four hidden states.} We solved cyclic chains with three and four regimes exactly on the reachable beliefs (121 cells, $B\le4$, $T\le100$; Table~\ref{tab:kstate}). The premium is positive in every cell ($\rhoG$ from 0.058 to 0.50). With three regimes and $B\le2$ the absolute premium $\Gamma$ changes by at most $1.2\times10^{-5}$ from $T=48$ to 64 for every $\eta$. The i.i.d.-optimal policy has adaptive risk $2\alpha$ to $4\alpha$ in every cell, and RB-DP's is $\alpha$.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/fig_real.pdf}
+\caption{Evaluation on real-world sequences: no causal-safe policy exceeds the adaptive budget, at least one i.i.d.-calibrated policy does on 40 of 44 chains, and RB-DP matches the cheapest safe policy. (a) Cross-domain evaluation: for each of the 44 fitted chains (23 linguistic, 5 protein, 4 geyser, 12 model-promotion), the largest worst-case adaptive risk over the 12 settings, in units of $\alpha$ (log scale); numbers count the chains at each value. Policies as in Section~\ref{sec:panel} (cal.: recalibrated). (b) Held-out replay in model promotion: mean realised cost per window of the safe policies with 95\% window-bootstrap intervals; P4c (15.83) and the textbook mSPRT P8 (18.00) are off the scale.}
+\label{fig:real}
+\end{figure*}
+
+\paragraph{Safe baselines.}
+\label{sec:e4}
+On 40 synthetic cells no safe baseline beats RB-DP. The repaired i.i.d.\ policy captures 0.47 to 0.92 of its VOI, and a stake-1 e-process gate 0.72 to 0.96 (Table~\ref{tab:e4}). An HMM-informed Kelly betting gate calibrated to exact risk is never cheaper in 40 further settings (Appendix~\ref{app:e4}). Seven recent anytime-valid tests~\citep{henzi2022valid,choe2024comparing,waudbysmith2024betting,sethi2026asymptotically}, calibrated to exact risk $\alpha$, are never cheaper in the 528 settings of Section~\ref{sec:real}, and RB-DP has the lowest mean held-out cost at $T=32$; longer-horizon comparisons use $T\in\{64,128\}$ (Appendix~\ref{app:sota}, Figure~\ref{fig:gap}).
+
+% Source: docs/paper4_continuation/rbdp/results/misspec_synthetic_v1.jsonl (emission rows), misspec_synthetic_dep_v1.jsonl (scripts/paper4_continuation/rbdp/misspec/run_misspec.py).
+\paragraph{Misspecified alternatives.} We planned on a wrong chain and evaluated exactly on the true one (120 cells, Appendix~\ref{app:misspec}). RB-DP keeps risk $\alpha$ and a median 1.00 of the correctly specified VOI, against 0.56 for P5r. It is cheaper than P5r in 91 cells and as cheap in 26.
+
+%=====================================================================
+\section{Cross-domain evaluation on structured real-world sequences}
+\label{sec:real}
+
+Nothing in the reduction, the lattice or the premium results is specific to model promotion (Sections~\ref{sec:method} and~\ref{sec:premium}). They need only a binary stream, a hidden-Markov alternative and a cap on the null's win probability. We therefore ask whether RB-DP stays exactly safe, at a cost no higher than any safe alternative, on other kinds of sequence. Section~\ref{sec:panel} evaluates it on 44 sequences from four domains. Section~\ref{sec:replay} adds a held-out replay on real labels from 100 promotion datasets, the setting that motivates the paper.
+
+\subsection{Four domains of sequential structure}
+\label{sec:panel}
+
+% Source: docs/paper4_continuation/rbdp/real_data/REAL_CHAINS.md (Phases 4b-7).
+Each domain contributes a different origin of sequential dependence (Table~\ref{tab:real35} in Appendix~\ref{app:realdetails}).
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item \textbf{Linguistic (23 streams).} Texts in 23 languages read as vowel/consonant streams. Languages differ in phonotactics, orthography and morphology, so one encoding yields a family of related symbolic processes with different short-range dependence, on which we test whether RB-DP's behaviour is stable.
+\item \textbf{Protein (5 streams).} Four elastins and a spider-silk spidroin read as hydrophobic/polar streams. Residue order reflects biochemical constraints and repeat motifs, so the dependence is biological.
+\item \textbf{Geyser (4 streams).} Old Faithful in three recordings~\citep{azzalini1990faithful} and the Grand geyser, read as long/short eruption intervals. The dynamics are physical and involve no human or model.
+\item \textbf{Model promotion (12 streams).} Challenger-wins indicators on disagreement rounds, from the cached paired losses of chronologically trained incumbent and challenger models on standard drift benchmarks. These are the decision of Section~\ref{sec:setup} under real distribution shift.
+\end{itemize}
+
+\paragraph{How the domains differ.} The dependence in the four domains has different origins: symbolic, biochemical, physical, and induced by distribution shift. The streams also differ in length (100 to 3{,}000 rounds) and in the sign of their dependence. All linguistic and geyser streams and the four elastins are anti-persistent. The spidroin and eleven of the twelve promotion streams are persistent. In all, 32 streams are anti-persistent and 12 persistent, with lag-1 autocorrelation $r_1$ from $-0.56$ to $+0.80$. The evaluation covers both signs because the premium behaves differently under each (Section~\ref{sec:premium}). The first three domains have no connection to model promotion, so they show that RB-DP's guarantees and cost behaviour do not depend on that setting. The fourth is the decision RB-DP is built for.
+
+\paragraph{Sources and eligibility.} The domains and sources were chosen for the diversity just described. Each candidate stream must also meet three eligibility criteria that make the comparison informative (Appendix~\ref{app:protocol}). The two-state model must fit it and form a valid chain. At least one cell must have positive value of information and differing adaptive and i.i.d.\ optima. The stream must lose this under time-shuffling, so that results reflect temporal structure and not the marginal rate. The 44 streams are therefore a structured evaluation set, not a random sample, and counts across them do not estimate prevalence.
+
+\paragraph{Fitting.} We fit the two-state model of Section~\ref{sec:setup} to each stream by maximum likelihood. Streams are built from levels, not differences, and emissions are clipped to $[0.02,0.98]$. We then solve at $d=1$, $T\in\{16,32\}$, $B\in\{1,\dots,4\}$, $\alpha=0.1$, in both label orientations. All 44 pass the shuffle control with zero of five shuffles positive. The best-cell $\rhoG$ ranges from 0.001 (Tetouan power) to 0.44 (geyser). In that cell the i.i.d.-optimal policy's adaptive risk is 0.15 to 0.8 against $\alpha=0.1$. The persistent streams have noisy emissions and still have a positive premium at $T=32$, $B=4$.
+
+
+\paragraph{Baseline comparison.} On each of the 44 fitted chains we ran seven policies over 12 settings ($T\in\{16,32\}$, $B\in\{2,3,4\}$, $\alpha\in\{0.05,0.1\}$, label cost $c=0.01$, $k=0$; 528 settings). Cost and worst-case adaptive risk are exact. The policies are P1 fixed-sample test, P2 count SPRT~\citep{wald1945sequential}, P3 HMM-filter threshold, P4 myopic value-of-information rule, P5 i.i.d.-optimal planner, P6 e-process gate, and P7 RB-DP. P3 to P5 are calibrated to the i.i.d.\ null, as a practitioner would do. We then added causal-safe versions of these three rules. P3c and P4c are recalibrated to exact adaptive risk $\alpha$, and P5r is the cheaper of a deflated-level re-solve and mixing with never-promote. Finally, P8 is the one-sided mixture SPRT of always-valid A/B testing~\citep{johari2022always}, run with its textbook threshold $1/\alpha$ and, as P8c, recalibrated to exact adaptive risk $\alpha$.
+
+% Source: REAL_CHAINS.md, Phase 7 T16/32 panel and Phase 9 panel.
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item \textbf{Safety.} RB-DP, P1, P2, P6 and the repaired P3c, P4c, P5r are causal-safe in all 528 settings. At least one of the i.i.d.-calibrated P3, P4, P5 breaks the adaptive budget on 40 of 44 datasets, with worst cases $4\alpha$, $8\alpha$ and $8\alpha$ (geysers); they violate it in 384, 364 and 348 settings.
+\item \textbf{Cost.} Against the best of the six safe baselines P1, P2, P6, P3c, P4c, P5r per setting, RB-DP is cheaper in 268 of the 528 settings and never more expensive. The median share of RB-DP's value of information captured by the recalibrated rules is 0.29 (P3c), 0.33 (P4c) and 0.60 (P5r). RB-DP is cheaper than the calibrated mSPRT P8c in all 528 settings (median share 0.45); with $B\le4$ labels the textbook mSPRT never reaches $1/\alpha$ and never promotes.
+\end{itemize}
+These conclusions hold in each of the four domains and for both signs of dependence, since RB-DP is safe and never more expensive than the best safe baseline in all 528 settings. Figure~\ref{fig:real}(a) shows the worst adaptive risk per stream for each policy.
+
+
+\subsection{Held-out replay in model promotion}
+\label{sec:replay}
+
+The cross-domain evaluation runs every policy on the model fitted to each stream. The replay runs calibrated policies on real label sequences from model promotion, where RB-DP would be deployed. It uses the whole inventory of 114 cached promotion datasets, with no selection on the premium, and fits each model on the first half of each dataset's episodes only. On the 102 datasets with enough fit-set rounds, the i.i.d.-optimal policy's adaptive risk reaches $4\alpha$.
+
+\paragraph{Replay.} On the 100 datasets with enough held-out rounds, we split every held-out episode into non-overlapping windows of $T=32$ disagreement rounds, which gives 9{,}525 windows. We calibrated every policy on the fit half and ran it on each window's real label sequence ($B=4$, $\alpha=0.1$, $c=0.01$, $k=0$). Realised cost uses the real labels in place of the predicted probabilities in the cost model.
+
+
+RB-DP's pooled realised cost is 13.799 per window. This matches the best safe baseline, the repaired planner P5r: the paired difference is $+0.0005$, with 95\% interval $[-0.009,0.009]$ (Figure~\ref{fig:real}b and Table~\ref{tab:replay} in Appendix~\ref{app:extra}). RB-DP is cheaper than P1, P6, P4c and the textbook mSPRT, with paired 95\% intervals excluding zero. For P1, P6 and P4c this also holds when datasets are resampled (Appendix~\ref{app:replay12}). Its point estimate is below those of P2, P3c and the calibrated mSPRT P8c (13.838). The i.i.d.-calibrated policies that come close in cost do so while breaking the adaptive budget, on 21 (P3) and 5 (P5) datasets. In expected cost under each fitted model, RB-DP is at or below the best safe baseline on all 100 datasets.
+
+% Source: docs/paper4_continuation/rbdp/real_data/results/phase12a_cluster.md and phase12b_summary.md.
+\paragraph{Robustness.} We reran the replay with one factor changed at a time: $B=6$, $T\in\{64,128\}$, switching cost $k\in\{0.05,0.2\}$, and three misspecified planning models. RB-DP keeps adaptive risk $\alpha$ in every configuration, and the unrepaired i.i.d.\ planner reaches $6.25\alpha$. RB-DP's margin over P5r grows with budget and horizon. Per dataset it is cheaper by 0.051 at $B=6$ (95\% interval $[0.009,0.102]$) and by 0.33 at $T=128$ ($[-0.01,0.75]$). Elsewhere the two are within 0.02 (Table~\ref{tab:robust}).
+
+
+%=====================================================================
+\section{Related work}
+\label{sec:related}
+
+Anytime-valid inference controls risk against adaptive nulls with test supermartingales~\citep{ramdas2023gametheoretic,waudbysmith2024betting,ramdas2020admissible}. Proposition~\ref{prop:supermart} places RB-DP in this framework and optimises cost within it. Forecast-comparison e-values~\citep{henzi2022valid,choe2024comparing}, minimax tests~\citep{fauss2020minimax}, always-valid A/B tests~\citep{johari2022always} and model monitors~\citep{podkopaev2022tracking,shaer2026testing} do not plan label purchases or a cost under an alternative. Risk-constrained planning carries the remaining risk as a state~\citep{chow2013stochastic,isom2008piecewise,santana2016rao,ho2024recursively}. Robust and robust-constrained MDPs put the uncertainty in the law that drives the cost~\citep{iyengar2005robust,nilim2005robust,kitamura2025nearoptimal}. RB-DP instead takes cost under the alternative and risk over the adaptive nulls, so the budget splits by a maximum. It also represents the budget exactly (Theorem~\ref{thm:lattice}). Appendix~\ref{app:related} gives details.
+
+
+%=====================================================================
+\section{Conclusion and limitations}
+\label{sec:conclusion}
+\label{sec:limitations}
+
+A gate calibrated against fair coins does not control type-I error when the challenger's winning rate can move with the history. With one-round delay, one extra scalar turns the adaptive-null problem into an exact dynamic programme, which a finite lattice solves exactly. The premium for this safety persists at long horizons. We tested RB-DP on 44 sequences from linguistic, biological, geophysical and model-promotion processes, with both persistent and anti-persistent dependence. It keeps adaptive risk within budget at a cost no higher than any safe alternative, and on held-out promotion streams it is as cheap as the best safe alternative.
+
+\emph{Limitations.} The exact reduction and lattice theorem are for $d=1$; at $d=2$ we have an upper-bound solver only. The lattice grows as $2^B$, but sparse rows reach $B=16$. The 44 streams were chosen for diversity, not sampled, so their counts do not estimate prevalence (Appendix~\ref{app:protocol}). On 91 of 102 promotion datasets $\rhoG\le10^{-3}$ and on all $\Gamma\le0.013$, so safety is nearly free there.
+
+\section*{Impact Statement}
+This paper presents work whose goal is to advance the field of machine learning, specifically the safe deployment of updated models. A promotion gate that controls type-I error against an adaptive null reduces the chance of replacing a deployed model with a worse one under distribution shift. The guarantee is only as good as its assumptions (one-round label delay, labels that reflect the operator's loss), and an operator who relies on it outside them may be overconfident. We see no other societal consequences that need to be highlighted here.
+
+\bibliography{refs}
+\bibliographystyle{icml2026}
+
+%=====================================================================
+\appendix
+\onecolumn
+
+\section{Additional figures, tables and the algorithm}
+\label{app:extra}
+
+\begin{proposition}[No premium at one label in persistent regimes]
+\label{prop:z1}
+Let $B=1$ and let $T$, $d\ge1$, $c,k\ge0$ and $\alpha\in[0,1]$ be arbitrary. If $\eta_{01}+\eta_{10}\le1$, $e_1>e_0$, and $\PP_A(Y_\tau=1)\ge1/2$ for every query time $\tau\le T-d$, then $\Gamma=0$.
+\end{proposition}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/fig_split.pdf}
+\caption{Feasible child risk budgets $(w_0,w_1)$ after a query, for a parent budget $w'$. (a) Under the i.i.d.\ null the two branches are averaged, so the learner may give the branch after $Y=0$ more than $w'$ if it gives the other branch less. (b) The adaptive null can make $Y=0$ certain, so it adds the cap $w_0\le w'$ (Corollary~\ref{cor:oneconstraint}). The red triangle is the region the adaptive programme loses; every unit of premium $\Gamma$ comes from optimal i.i.d.\ plans that use it. The point $(1.5w',0.5w')$ has average branch budget $w'$ but $w_0>w'$, so only the i.i.d.\ null allows it. Conceptual figure, no data.}
+\label{fig:split}
+\end{figure}
+
+\begin{figure*}[!htbp]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/fig_lattice.pdf}
+\caption{The value is piecewise linear in $w$ with breakpoints on the dyadic grid. Each curve is the value of information $C_0-W_X(1,\beta_1,n,w)$ from the lattice solver on one cell ($T=6$, $B=3$, both transition probabilities $19/20$, $e_1=1-e_0=49/50$, $\alpha=1/10$, $G=401$), for $n=1,2,3$ labels remaining under the i.i.d.\ null (red, filled markers) and the adaptive null (blue dashed, open markers). Markers are the kinks of each curve. Every kink lies on $\{k/2^n\}$ (grey lines). The gap between the curves is the cost of the extra cap $w_0\le w'$. The red bracket in (c) marks the premium at $w=1/2$.}
+\label{fig:lattice}
+\end{figure*}
+
+\begin{algorithm}[!htbp]
+\caption{RB-DP (delay 1)}
+\label{alg:rbdp}
+\begin{algorithmic}[1]
+\REQUIRE horizon $T$, budget $B$, costs $c,k$, level $\alpha$, chain $(\eta_{01},\eta_{10},e_0,e_1)$, prior, mode $X$
+\STATE belief grid $\{\beta_g\}_{g=1}^G\ni 0,1$; risk lattice $\{j/N\}$ with $2^B\mid N$
+\STATE $W(T+1,\cdot,\cdot,\cdot)\leftarrow 0$; precompute post-promotion values $P(t,n,\beta_g)$ by the belief DP
+\FOR{$t=T,\dots,1$}
+  \FOR{each $n\le B$ and each $\beta_g$}
+    \STATE $C_N(w')\leftarrow\pos(\beta_g)+W(t+1,\beta_g',n,w')$ (interpolated in $\beta$)
+    \STATE $C_Q(w')\leftarrow\pos(\beta_g)+c+\min_{m_X(w_0,w_1)\le w'}\sum_y\PP(y\mid\beta_g)W(t+1,\beta_{g,y},n-1,w_y)$ \COMMENT{slope merge; extra cap $w_0\le w'$ if $X$ = causal}
+    \STATE $f\leftarrow\min(C_N,C_Q)$; $f(1)\leftarrow\min(f(1),P(t,n,\beta_g))$
+    \STATE $W(t,\beta_g,n,\cdot)\leftarrow$ lower convex hull of $f$ on the lattice; record the hull vertices as the policy
+  \ENDFOR
+\ENDFOR
+\STATE $L\leftarrow W(1,\beta_1,B,\alpha)$
+\STATE extract the policy; evaluate its cost $U$ exactly on its forward tree and its worst-case risk by Lemma~\ref{lem:risk}
+\RETURN $L$, $U$, policy
+\end{algorithmic}
+\end{algorithm}
+
+% Source: docs/paper4_continuation/rbdp/RESULTS.md and E2_E3_SCALING_PREMIUM.md section 1.
+\begin{table*}[!htbp]
+\centering
+\caption{Relative premium $\rhoG$ and absolute premium $\Gamma$ at the largest horizon run ($T=100$; $T=200$ for $\eta=3/4$, $B\le5$), $\alpha=1/10$, $e=1/10$, $c=k=0$, $d=1$, symmetric stationary chains. $\Gamma$ is in units of one round's loss (never promoting costs $C_0=T/2$); like $\rhoG$, it changes by at most $1.3\times10^{-3}$ from $T=64$ on, so it does not grow with $T$. $L$--$U$ brackets are at most $1.4\times10^{-3}$ wide in $\rhoG$. For $\eta=3/4$ we also ran $B=7$ ($\rhoG=0.3680$, $\Gamma=0.1329$ at $T=100$) and $B=8$ (0.4010, 0.1791).}
+\label{tab:e3}
+\small
+\begin{tabular}{llcccccc}
+\toprule
+& $\eta$ & $B=1$ & $B=2$ & $B=3$ & $B=4$ & $B=5$ & $B=6$\\
+\midrule
+$\rhoG$ & 2/3 & 0.3333 & 0.2000 & 0.1429 & 0.1111 & 0.1135 & 0.1404\\
+& 3/4 & 0.2500 & 0.1429 & 0.1000 & 0.1379 & 0.2139 & 0.3034\\
+& 9/10 & 0.1000 & 0.0526 & 0.1460 & 0.2218 & 0.2688 & 0.2762\\
+\midrule
+$\Gamma$ & 2/3 & 0.0080 & 0.0080 & 0.0080 & 0.0080 & 0.0102 & 0.0157\\
+& 3/4 & 0.0107 & 0.0107 & 0.0107 & 0.0205 & 0.0435 & 0.0836\\
+& 9/10 & 0.0142 & 0.0142 & 0.0656 & 0.1622 & 0.3106 & 0.4786\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% Source: docs/paper4_continuation/rbdp/E1_E4_VALIDATION_BASELINES.md, E4 table (selected rows; full table in appendix).
+\begin{table*}[!htbp]
+\centering
+\caption{Share of RB-DP's value of information captured by safe baselines, and worst-case adaptive risk of the unrepaired i.i.d.-optimal policy ($\alpha=1/10$, $e=1/10$, $d=1$). ``anti $\eta$'': symmetric anti-persistent chain; ``pers $\eta$'': persistent; ``asym'': $(\eta_{01},\eta_{10})=(9/10,2/3)$. Full table: Appendix~\ref{app:e4}.}
+\label{tab:e4}
+\small
+\begin{tabular}{rlrcrrrr}
+\toprule
+$T$ & chain & $B$ & $c,k$ & VOI RB-DP & repair & e-gate & i.i.d.-opt risk$/\alpha$\\
+\midrule
+8 & anti 2/3 & 3 & 0, 0 & 0.0439 & 0.591 & 0.818 & 2.00\\
+8 & anti 9/10 & 3 & 0, 0 & 0.1637 & 0.473 & 0.852 & 4.00\\
+8 & anti 3/4 & 3 & 1/100, 1/20 & 0.0457 & 0.888 & 0.803 & 1.33\\
+32 & anti 3/4 & 3 & 0, 0 & 0.0959 & 0.556 & 0.889 & 2.00\\
+32 & anti 9/10 & 3 & 0, 0 & 0.3676 & 0.591 & 0.957 & 2.00\\
+32 & asym & 3 & 0, 0 & 0.6552 & 0.602 & 1.000 & 2.00\\
+32 & pers 1/10 & 3 & 0, 0 & 0.7545 & 1.000 & 1.000 & 1.00\\
+32 & pers 1/4 & 3 & 1/100, 1/20 & 0.1210 & 1.000 & 1.000 & 1.00\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_screen.pdf}
+\caption{How a source becomes an evaluation stream. Each source becomes one binary stream built from levels (vowels, hydrophobic residues, gaps above the median, challenger wins on disagreement rounds); the icons and snippets are illustrative and the bit rules are the pipeline's. A stream is kept if it has enough rounds to fit, its two-state fit passes $G_1$ and $G_2$, some cell has a premium and value of information at least 0.1, and it passes the time-shuffle control. $G_1$ requires the fit to beat an i.i.d.\ model on held-out data or by BIC, and $G_2$ requires a valid chain ($e_0<1/2<e_1$, transitions in $[0.01,0.99]$). The 44 streams give 528 settings. The full rule is in Appendix~\ref{app:protocol}.}
+\label{fig:screen}
+\end{figure*}
+
+% Source: docs/paper4_continuation/rbdp/E2_E3_SCALING_PREMIUM.md section 4 (shared machine; timings pessimistic).
+\begin{table}[!htbp]
+\centering
+\caption{Run time of RB-DP (one CPU thread, shared machine; $\eta=3/4$, $e=1/10$, adaptive mode, $G=401$). $N_w$ is the size of the risk lattice. Left: growth in $T$ at $B=3$. Right: growth in $B$ at $T=32$.}
+\label{tab:scaling}
+\small
+\begin{tabular}{rrr@{\qquad}rrr}
+\toprule
+$T$ & $B$ & seconds & $T$ & $B$ ($N_w$) & seconds\\
+\midrule
+16 & 3 & 0.6 & 32 & 1 (21) & 0.2\\
+32 & 3 & 1.2 & 32 & 2 (41) & 0.4\\
+64 & 3 & 2.2 & 32 & 4 (161) & 2.6\\
+128 & 3 & 4.4 & 32 & 6 (641) & 15.5\\
+256 & 3 & 8.3 & 32 & 8 (2561) & 122.1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% Source: REAL_CHAINS.md Phase 8 replay table and Phase 9 replay table.
+\begin{table}[!htbp]
+\centering
+\caption{Held-out replay on 9{,}525 real windows from 100 promotion datasets ($T=32$, $B=4$, $\alpha=0.1$, $c=0.01$). Mean realised cost with 95\% window-bootstrap interval, paired difference to RB-DP (negative: RB-DP cheaper), and number of datasets on which the policy's exact adaptive risk under the fitted model exceeds $\alpha$. Step-by-step executors matched their exact in-model costs on three datasets over 20{,}000 simulated windows each: P1--P7 with $|z|\le2.16$, P3c, P4c, P5r with $|z|\le1.42$, and P8c with $|z|\le1.91$.}
+\label{tab:replay}
+\small
+\begin{tabular}{lccc}
+\toprule
+policy & mean realised cost & RB-DP $-$ policy & datasets with risk $>\alpha$\\
+\midrule
+never promote & 17.964 [17.808, 18.123] & & 0\\
+P1 fixed-sample & 13.918 [13.784, 14.050] & $-0.119$ [$-0.176$, $-0.063$] & 0\\
+P2 count SPRT & 13.838 [13.701, 13.971] & $-0.039$ [$-0.097$, 0.019] & 0\\
+P6 e-process gate & 14.173 [14.039, 14.310] & $-0.374$ [$-0.443$, $-0.301$] & 0\\
+P3c filter, recalibrated & 13.850 [13.713, 13.987] & $-0.051$ [$-0.108$, 0.006] & 0\\
+P4c myopic VOI, recalibrated & 15.834 [15.686, 15.986] & $-2.035$ [$-2.190$, $-1.890$] & 0\\
+P5r i.i.d.-optimal, repaired & 13.799 [13.665, 13.938] & $+0.0005$ [$-0.009$, 0.009] & 0\\
+P8 mSPRT, threshold $1/\alpha$ & 18.004 [17.848, 18.165] & $-4.205$ [$-4.393$, $-4.013$] & 0\\
+P8c mSPRT, calibrated & 13.838 [13.698, 13.974] & $-0.039$ [$-0.097$, 0.020] & 0\\
+\textbf{P7 RB-DP} & \textbf{13.799} [13.664, 13.936] & & \textbf{0}\\
+\midrule
+P3 filter (i.i.d.-calibrated) & 13.849 [13.713, 13.982] & & 21\\
+P4 myopic VOI (i.i.d.-calibrated) & 15.763 [15.615, 15.915] & & 12\\
+P5 i.i.d.-optimal & 13.803 [13.672, 13.939] & & 5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Delay two: summary.} At $d=2$ a label queried at $t-1$ is pending at the decision at $t$: the null has seen it and the learner has not. Lemma~\ref{lem:risk} then fails on learner histories, because the null's information is finer than the learner's. The natural extension carries one risk budget per pending value: a pair $(w^0,w^1)$ when a label is pending and a scalar otherwise, with the hull taken on $[0,1]^2$ (Appendix~\ref{app:delay2}). We built this solver; it matches the certified exact optimum on 166 small cells, but it gives an upper bound only and we have no lattice theorem for it. Its long-horizon study (81 cells: $B\le3$ to $T=100$ and $B=4$ to $T=16$, plus 24 further $B=4$ cells to $T=100$) finds an estimated premium at or below the $d=1$ premium in every cell: zero for $B=1$, zero at $T\ge32$ for $B=2,3$ except $\eta=9/10$, $B=3$ (level at 0.0399). For $B=4$ (24 cells) the premium levels at 0.0331 for $\eta=3/4$ and 0.1229 for $\eta=9/10$, and is zero for $\eta=2/3$. Values past $T=10$ are not certified. Delay $d\ge3$ is not built.
+\FloatBarrier
+
+\section{Extended related work}
+\label{app:related}
+
+\paragraph{Sequential testing.} Test supermartingales and e-processes give anytime-valid tests against nulls defined by a conditional mean, including adaptively chosen laws~\citep{ramdas2023gametheoretic,waudbysmith2024betting,howard2021timeuniform,ville1939etude}, and admissible anytime-valid procedures must rest on nonnegative martingales~\citep{ramdas2020admissible}; Proposition~\ref{prop:supermart} places RB-DP in this framework, and P6 is such a gate. E-values for forecast dominance~\citep{henzi2022valid} and confidence sequences for score differences~\citep{choe2024comparing} compare two forecasters with anytime validity, without planning label purchases or a cost under an alternative.~\citet{fauss2020minimax} give minimax sequential tests against rectangular history-adaptive families, without hidden-state alternatives or query budgets; always-valid A/B testing uses mixture SPRTs~\citep{johari2022always}; and~\citet{sethi2026asymptotically} test Markov data with optimal expected stopping time as $\alpha\to0$. Active testing, controlled sensing and safe policy improvement~\citep{naghshvar2013active,nitinawarat2013controlled,wu2016conservative,thomas2015high} work under a single null law or i.i.d.\ sampling. Monitors of deployed models flag harmful shift~\citep{podkopaev2022tracking,schirmer2025monitoring,shaer2026testing}; they decide when to raise an alarm, RB-DP when to replace the model.
+
+\paragraph{Constrained and robust planning.} With an i.i.d.\ null our problem is a chance-constrained POMDP, where optimal policies randomise~\citep{altman1999constrained,yost2000lp,walraven2018column}. Risk-constrained control carries the remaining risk as a state~\citep{chow2013stochastic}, and constrained-POMDP dynamic programming~\citep{isom2008piecewise}, RAO*~\citep{santana2016rao} and recursively constrained POMDPs~\citep{ho2024recursively} track the constraint's value-to-go. RB-DP builds on this idea and differs in taking cost under the alternative and risk as a supremum over the adaptive nulls, so the budget splits by the maximum $m$, and in representing the budget exactly (Theorem~\ref{thm:lattice}). Robust MDPs and POMDPs~\citep{iyengar2005robust,nilim2005robust,krale2025evaluating} and robust constrained MDPs~\citep{kitamura2025nearoptimal,ganguly2025efficient} put the uncertainty in the law that drives the cost; one-sided stochastic games carry a scalarised belief of the uninformed player~\citep{horak2023solving}, as our risk budget does for the null; and monotone POMDP policies~\citep{krishnamurthy2016pomdp} underlie Proposition~\ref{prop:z1}.
+
+\section{Proofs of Lemma~\ref{lem:risk} and Theorem~\ref{thm:reduction}}
+\label{app:proofs}
+
+\paragraph{Proof of Lemma~\ref{lem:risk}.} Backward induction on $t$. Given $h$ and no promotion at $t$, a query produces $Y_t\sim\mathrm{Bernoulli}(p)$ with $p$ chosen by the null as a function of the public history. The null's choices inside the subtrees of $h\cdot0$ and $h\cdot1$ and its choice of $p$ at $h$ are free of one another, because the class is a product over histories. So the supremum of $(1-p)\PP(\text{promote later}\mid h\cdot0)+p\,\PP(\text{promote later}\mid h\cdot1)$ is the supremum over $p\in[0,q]$ of $(1-p)R_\sigma(h\cdot0)+pR_\sigma(h\cdot1)$. This is linear in $p$, so the maximum is at $p=0$ or $p=q$, which is $m$. The learner's coins at $h$ are drawn independently of everything the null controls, so the outer expression is the stated mixture. For the i.i.d.\ null $p=q$ is forced. \hfill$\square$
+
+\emph{Assumptions used.} (i) Coins are drawn fresh at each step and are not visible to the null; coins already used are public through the realised actions. (ii) The label convention is $p=\PP(Y_t=1)\in[0,q]$. (iii) At $d=1$ the null knows nothing the learner does not. If the null could see a pre-drawn plan, the recursion of Lemma~\ref{lem:risk} would fail: with $T=2$ and promotion probability $1/2$ after either label, behavioural risk is $1/2$ while a null that sees the plan reaches $5/8$.
+
+\paragraph{Proof of Proposition~\ref{prop:supermart}.} Let $\mathcal F_t$ be generated by the public history and the learner's realised coins before the decision at $t$; $M_t$ is $\mathcal F_t$-measurable. (a) At a pre-promotion history $h$ the learner promotes with probability $\pi$, otherwise skips the query with probability $1-\kappa$ or queries, and a queried label is 1 with probability $p\le q$ chosen by $\nu$. Then
+\[
+\E_\nu[M_{t+1}\mid\mathcal F_t]=\pi+(1-\pi)\big[(1-\kappa)R_\sigma(h\cdot\varnothing)+\kappa\big((1-p)R_\sigma(h\cdot0)+pR_\sigma(h\cdot1)\big)\big]\le R_\sigma(h)=M_t,
+\]
+because $(1-p)a+pb\le m(a,b)$ for $p\in[0,q]$ and by Lemma~\ref{lem:risk}. After promotion $M\equiv1$. (b) Let $\nu^\star$ play $p=q$ when $R_\sigma(h\cdot1)\ge R_\sigma(h\cdot0)$ and $p=0$ otherwise. Then the inequality is an equality at every step, and since $M_{T+1}$ is the indicator of promotion, $\PP_{\nu^\star,\sigma}(\text{promotion})=\E[M_{T+1}]=M_1$; with (a), no null does better. (c) Let $N\ge0$ be a supermartingale under every $\nu$ with $N=1$ from promotion on. For any $\nu$ and $t$, optional stopping on the finite horizon gives $N_t\ge\E_\nu[N_{T+1}\mid\mathcal F_t]\ge\PP_\nu(\text{promotion at or after }t\mid\mathcal F_t)$. The class is a product over histories, so the supremum of the right side over $\nu$ is $R_\sigma(h_t)=M_t$. An e-process gate that is valid for $\Ncaus$ and promotes at $E_t\ge1/\alpha$ gives such an $N=\min(1,\alpha E_t)$. \hfill$\square$
+
+\paragraph{Proof of Theorem~\ref{thm:reduction}.}
+(a) \emph{Behavioural strategies suffice.} The learner has perfect recall and the null's strategy is a function of the public history only. By Kuhn's theorem~\citep{kuhn1953extensive} every mixed learner strategy has a behavioural strategy inducing the same distribution over public histories and promotion times against every null; cost and risk are functions of that distribution.
+
+(b) \emph{State.} For a fixed continuation strategy, the expected alternative cost from $h$ depends on $h$ only through $(t,\beta(h),n(h))$, because the forward filter is a sufficient statistic for the alternative law of the future, and the risk-to-go does not depend on $\beta$ at all. Two histories with the same $(t,n)$ admit the same continuation strategies. So $W_X$ is well defined, and $V^\star_X=W_X(1,\beta_1,B,\alpha)$ by Lemma~\ref{lem:risk} at the root.
+
+(c) \emph{Bellman equation.} By Lemma~\ref{lem:risk}, a continuation from $(t,\beta,n)$ is a choice of $\pi$, $\kappa$ and continuations at the successors with risk-to-go values $w_\varnothing,w_0,w_1$; successors are distinct histories, so their continuations are chosen independently. Its cost is
+\[
+\pi P+(1-\pi)\Big[\pos(\beta)+(1-\kappa)W(t+1,\beta',n,w_\varnothing)+\kappa\big(c+\textstyle\sum_y\PP(y\mid\beta)W(t+1,\beta_y,n-1,w_y)\big)\Big]
+\]
+and its risk-to-go is $\pi+(1-\pi)[(1-\kappa)w_\varnothing+\kappa\,m(w_0,w_1)]$. Minimising cost subject to risk-to-go $\le w$ is minimising over mixtures, with weights $(\pi,(1-\pi)(1-\kappa),(1-\pi)\kappa)$, of the three points $(1,P)$, $(w_\varnothing,C_N(w_\varnothing))$, $(w_q,C_Q(w_q))$ with mean abscissa at most $w$.
+
+(d) \emph{Hull.} By induction $W(t+1,\cdot)$ is convex and nonincreasing in $w$. Then $C_N$ is convex, and $C_Q$ is convex as the partial minimum of a jointly convex function over a convex set. For convex $C_N,C_Q$, mixing two points on the same branch never beats one point on it, so the three-point mixtures in (c) attain exactly the lower convex hull of $f$. All three ingredients are nonincreasing in $w$, so the hull is nonincreasing and the risk constraint may be taken with equality.
+
+(e) \emph{Concavity in $\beta$.} For a fixed continuation strategy the cost is linear in the initial state distribution and the feasible set does not depend on $\beta$; an infimum of linear functions is concave.
+
+The infimum in the definition of $W_X$ is attained (finite tree, compact control sets), and the post-promotion cost $P$ is concave in $\beta$. \hfill$\square$
+
+\section{Proof of Theorem~\ref{thm:lattice} and Corollary~\ref{cor:finite}}
+\label{app:lattice}
+
+Induction backward on $t$, for all $\beta$ and $n$ at once. $W(T+1)=0$. Assume the claim at $t+1$.
+
+(i) $C_N(w')=\pos(\beta)+W(t+1,\beta',n,w')$ has breakpoints in $L_n$.
+
+(ii) \emph{Query branch, i.i.d.} Let $g_y=\PP(y\mid\beta)\,W(t+1,\beta_y,n-1,\cdot)$ on $[0,1]$: convex, nonincreasing, piecewise linear with breakpoints in $L_{n-1}$ (a nonnegative multiple has the same breakpoints, none if the weight is 0). Because the $g_y$ are nonincreasing, the constraint $(1-q)w_0+qw_1\le w'$ is tight up to the caps $w_y\le1$. With $u_0=(1-q)w_0\in[0,1-q]$ and $u_1=qw_1\in[0,q]$, $C_Q(w')=\pos(\beta)+c+F(w')$ with $F=h_0\,\square\,h_1$ the infimal convolution of $h_0(u)=g_0(u/(1-q))$ and $h_1(u)=g_1(u/q)$, whose breakpoints are $(1-q)x$ and $qy$ for breakpoints $x$ of $g_0$ and $y$ of $g_1$. For convex piecewise-linear functions on intervals the infimal convolution concatenates the linear pieces of both in order of increasing slope: the minimiser moves along a monotone staircase in $(w_0,w_1)$, one coordinate at a time, and every corner of the staircase has $w_0=x$, $w_1=y$ with $x,y\in L_{n-1}$. The breakpoints of $F$ are the values of $u_0+u_1$ at the corners, $(1-q)x+qy\in L_n$.
+
+(iii) \emph{Query branch, adaptive.} Now also $w_0\le w'$. On the line $(1-q)w_0+qw_1=w'$ the objective $\phi(w_0)=g_0(w_0)+g_1((w'-(1-q)w_0)/q)$ is convex, so the constrained minimiser is $\min(w_0^*(w'),w')$, where $w_0^*(w')$ is the staircase minimiser with the smallest $w_0$. On this line $w_0=w'$ exactly when $w_1=w'$. So $C_Q(w')-\pos(\beta)-c$ equals $F(w')$ on $A=\{w':w_0^*(w')\le w'\}$ and $H(w')=g_0(w')+g_1(w')$ on its complement. $F$ has breakpoints in $L_n$ and $H$ in $L_{n-1}\subseteq L_n$ (take $x=y$). The boundary of $A$ is where the staircase crosses the diagonal $w_0=w_1$. Each staircase segment is parallel to an axis with its fixed coordinate $v\in L_{n-1}$, so it meets the diagonal at most once, at $(v,v)$, i.e.\ at $w'=v\in L_{n-1}$. Hence $C_Q$, which is convex by Theorem~\ref{thm:reduction}(d), is piecewise linear with breakpoints in $L_n$.
+
+(iv) \emph{Minimum and hull.} $f=\min(C_N,C_Q)$, modified at $w'=1$ by $P$, is piecewise linear; its breakpoints are in $L_n$ or are crossing points of $C_N$ and $C_Q$. Let $\tilde g$ be the lower convex hull of $f$. A breakpoint $x\in(0,1)$ of $\tilde g$ is a point where $\tilde g(x)=f(x)$. If $f$ is linear near $x$, then $\tilde g\le f$, $\tilde g$ convex and $\tilde g(x)=f(x)$ imply that $\tilde g$ is differentiable at $x$, so $x$ is not a breakpoint of $\tilde g$. Ties between branches are broken in favour of $C_N$; this affects no value. If $x$ is a crossing point at which both branches are linear with different slopes, $f$ has a concave kink at $x$ (left slope $a>$ right slope $b$); then $\tilde g\le f$ on both sides with equality at $x$ gives left derivative of $\tilde g\ge a>b\ge$ right derivative, contradicting convexity. So every breakpoint of $\tilde g$ is a breakpoint of $C_N$ or $C_Q$, hence in $L_n$.
+
+(v) \emph{Degenerate cases.} \emph{Equal slopes.} If $h_0$ and $h_1$ have pieces of equal slope, their order in the merge is arbitrary and they form one piece of $F$ whose length is the sum, so the breakpoints of $F$ are a subset of the corner values and (ii) is unchanged. Flat pieces of $g_y$ are pieces like any other, with endpoints in $L_{n-1}$. \emph{Non-unique minimisers.} For fixed $w'$ the minimisers of $\phi$ form an interval; its left end $w_0^*(w')$ is obtained by merging tied pieces of $h_1$ before those of $h_0$. Along the staircase one coordinate is fixed on each piece, at some $v\in L_{n-1}$; this includes $w_1$ pinned at 1. Step (iii) needs only this: by convexity of $\phi$ the constrained minimum is $F(w')$ if $w_0^*(w')\le w'$ and $\phi(w')$ otherwise, and an axis-parallel piece meets the diagonal at most once. \emph{Hull.} The only discontinuity of $f$ is at $w'=1\in L_n$, where $P$ may lower it; every other vertex of $\tilde g$ is the endpoint 0 or a convex kink of $C_N$ or $C_Q$, by the argument of (iv).
+
+(vi) \emph{The lattice.} $L_n\subseteq[0,1]$, and $L_{n-1}\subseteq L_n$ by taking $x=y$. If $L_{n-1}\subseteq b^{-(n-1)}\mathbb{Z}$, then $(1-q)x+qy=((b-a)x+ay)/b\in b^{-n}\mathbb{Z}$. For $q=1/2$, $(x+y)/2$ with $x=i/2^{n-1}$, $y=j/2^{n-1}$ takes every value $k/2^n$, so $L_n=D_n$. \hfill$\square$
+
+\paragraph{Number of hidden regimes.}
+\label{app:kstate}
+With $K$ regimes, $\beta$ is a point of the simplex and $\pos(\beta)=\sum_s\beta_se_s$. Lemma~\ref{lem:risk} and the risk side of every step above involve only the null. Step (b) of the proof of Theorem~\ref{thm:reduction} uses that the forward filter is a sufficient statistic for the alternative law, step (e) that cost is linear in the initial distribution, and the lattice induction treats $\PP(y\mid\beta)\,W(t+1,\beta_y,n-1,\cdot)$ as a nonnegative multiple of a function of $w$. None of these depends on $K$. Corollary~\ref{cor:sandwich} also holds with piecewise-linear interpolation on a triangulation of the simplex, since a concave function lies above that interpolant.
+
+% Source: docs/paper4_continuation/rbdp/results/review/check_kstate*_results.json, check_qcap_results.json (scripts/paper4_continuation/rbdp/review/check_kstate.py, check_qcap.py).
+\paragraph{Numerical checks.} We checked Theorems~\ref{thm:reduction} and~\ref{thm:lattice} on random cells against an LP over the learner's full sequence-form tree, which has no belief or risk-budget state; the adaptive null enters it as the sequence-form dual of a null that plays $p\in\{0,q\}$ at each query node. The risk-budget value is computed in exact rationals at exact beliefs, and every hull vertex and every cell between consecutive lattice points is tested. With $q=1/2$ and three or four regimes (70 cells, $T\le6$, $B\le3$, 17 with a positive premium) the two agree to $1.3\times10^{-15}$ under both nulls and none of 10{,}540 value rows has a breakpoint off $D_n$. With two to four regimes and $q\in\{1/3,2/5,1/2,3/5,2/3,3/4\}$ (200 cells, $T\le5$, $B\le3$, 42 with a positive premium) they agree to $1.8\times10^{-15}$; none of 13{,}020 value rows has a breakpoint outside $L_n$ and all 151{,}590 chord tests pass.
+
+\paragraph{Deterministic strategies.} Let $\sigma$ be deterministic, so $\pi,\kappa\in\{0,1\}$ at every history. By Lemma~\ref{lem:risk}, $R_\sigma(h)$ is 1 if $\sigma$ promotes at $h$, $R_\sigma(h\cdot\varnothing)$ if it neither promotes nor queries, and $m(R_\sigma(h\cdot0),R_\sigma(h\cdot1))$ if it queries; after $T$ it is 0. By backward induction $R_\sigma(h)\in L_{n(h)}$: the first two cases stay in $L_n$, and in the third the two successors lie in $L_{n-1}$, so $m$ returns either $R_\sigma(h\cdot0)\in L_{n-1}\subseteq L_n$ or $(1-q)R_\sigma(h\cdot0)+qR_\sigma(h\cdot1)\in L_n$. The same holds for the i.i.d.\ null. For $q=1/2$ the smallest positive point of $D_B$ is $2^{-B}$, so a deterministic strategy with risk at most $\alpha<2^{-B}$ has risk 0. Every pre-promotion history has positive probability under the null that plays $p=q$, so such a strategy never promotes. \hfill$\square$
+
+% Source: docs/paper4_continuation/rbdp/results/derandomise_v1.jsonl (scripts/paper4_continuation/rbdp/kstate/run_derandomise.py; rbdp_kstate.solve_det).
+Table~\ref{tab:derand} measures the cost of derandomising. Both values are solved on the exact reachable beliefs; the deterministic programme is that of Theorem~\ref{thm:reduction} without the hull, so that no budget is split by a coin, on the grid $\{j/N\}$, which contains $D_B$.
+\begin{table}[!htbp]
+\centering
+\caption{Share of RB-DP's value of information $C_0-\Vc$ lost by the best deterministic gate under the adaptive null ($\alpha=1/10$, symmetric chains with switching probability $\eta$, $e=1/10$, prior $1/2$, $c=k=0$, $d=1$). For $B\le3$, $\alpha<2^{-B}$ and the deterministic gate never promotes.}
+\label{tab:derand}
+\small
+\begin{tabular}{lcccccc@{\qquad}cc}
+\toprule
+& \multicolumn{6}{c}{$T=16$} & $T=24$ & $T=32$\\
+$\eta$ & $B=1$ & $B=2$ & $B=3$ & $B=4$ & $B=5$ & $B=6$ & $B=4$ & $B=4$\\
+\midrule
+2/3 & 1 & 1 & 1 & 0.898 & 0.708 & 0.539 & 0.900 & 0.900\\
+3/4 & 1 & 1 & 1 & 0.806 & 0.519 & 0.308 & 0.816 & 0.819\\
+9/10 & 1 & 1 & 1 & 0.461 & 0.101 & 0.073 & 0.495 & 0.521\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Proof of Corollary~\ref{cor:finite}.} Here $q=1/2$. By Theorem~\ref{thm:lattice} it suffices that optimal controls can be taken on the grid when $w'$ is on it. Hull vertices are in $D_n$, which is contained in the grid because $2^B$ divides $N$. For $w'=j/N$ the sum $s=2w'$ is a multiple of $1/N$. A staircase minimiser for $s$ has one coordinate at a corner value in $D_{n-1}$, which is on the grid, so the other coordinate, $s$ minus it, is on the grid too. In the capped case $w_0=w_1=w'$ is on the grid. \hfill$\square$
+
+\paragraph{Lattice size for a general cap.} For $q=a/b$ in lowest terms, $L_n\subseteq\{k/b^n\}$ and $q^n=a^n/b^n\in L_n$ (take $y=q^{n-1}\in L_{n-1}$ and $x=0$), so the coarsest uniform grid that contains $L_B$ has step $b^{-B}$. Since $W_X(t,\beta,n,\cdot)$ is piecewise linear with breakpoints in $L_n$, its values on $L_n$ determine it exactly, so the finite representation has $|L_n|\le\min(b^n+1,|L_{n-1}|^2)$ points. For $q\in\{1/3,2/3\}$, $L_n=\{k/3^n\}$; for other caps $L_n$ is a proper subset, e.g.\ $|L_4|=308$ against $626$ grid points for $q\in\{2/5,3/5\}$ and $|L_4|=172$ against $257$ for $q=3/4$. Corollary~\ref{cor:finite} restricts controls to a uniform grid and is stated for $q=1/2$, where $L_n=D_n$ is itself uniform; all our experiments use $q=1/2$.
+
+\paragraph{Uniform risk grids.}
+\label{app:grid}
+% Source: docs/paper4_continuation/rbdp/results/uniform_grid_baseline_random_v1.jsonl, uniform_grid_baseline_v1.jsonl (scripts/paper4_continuation/rbdp/baselines/run_uniform_grid*.py).
+The baseline runs the programme of Theorem~\ref{thm:reduction} with every risk budget restricted to $\{j/M\}$; its policy is feasible and its exactly evaluated cost $U_M$ bounds $V^\star$ from above, and a rounded programme gives its lower bound $L_M$. Both methods use the same belief grid ($G=401$) and exact policy evaluation, so $U_M-U$ is the cost of the grid alone. Random cells are drawn as in Appendix~\ref{app:stress} ($T\in\{12,16,24\}$, $B\le5$, seed 20261127). For $K=3,5,10,20$ the grid's policy costs more than RB-DP's in 4, 7, 4 and 4 of 40 cells, by at most 2.0\%, 19.0\%, 0.6\% and 4.7\% of the value of information; its median run time is 0.44, 0.71, 1.28 and 2.82 times RB-DP's; and its own gap $U_M-L_M$ has median 0.13, 0.083, 0.045 and 0.023 (maximum 3.0 to 0.53). RB-DP's gap has median $1.8\times10^{-15}$ and maximum $3.9\times10^{-7}$. On the symmetric cost-free cells of Section~\ref{sec:e3} ($T=32$, $B\le6$), grids with $M\in\{30,50,100,200,500,1000\}$ were all exact, since the optimal budgets there fall on multiples of $\alpha$; RB-DP's lattice is exact for every cell by Theorem~\ref{thm:lattice}.
+
+\subsection{Numerical stress tests}
+\label{app:stress}
+
+% Source: docs/paper4_continuation/rbdp/PROOFS.md section 5; results/proof_stress_v1.json; seed 20261114.
+Random cells: transitions and emissions in twentieths (half anti-persistent, asymmetric allowed), prior in $\{0,1/3,1/2\}$, $c\in\{0,1/100\}$, $k\in\{0,1/20\}$, $\alpha\in\{1/10,1/7,3/20,1/4,1/20\}$, $G=201$.
+\begin{itemize}
+\item \emph{Theorem~\ref{thm:lattice}.} 30 cells $\times$ 2 modes, $T\le12$, $B\le4$, with a $w$ grid of step $1/(6\cdot2^B)$ so that most grid points are not dyadic. The largest second difference in $w$ at a non-dyadic grid point is $5.2\times10^{-16}$ (relative); all 527{,}456 kinks lie on the lattice.
+\item \emph{Corollary~\ref{cor:finite}.} 20 cells $\times$ 2 modes, $B\le4$: refining the lattice 3 or 5 times changes the root value by at most $8.9\times10^{-16}$. A control grid of $3d_\alpha$ cells is worse in 9 of 40 runs, by up to $6.6\times10^{-3}$, and never better.
+\item \emph{Theorem~\ref{thm:reduction}.} 40 fresh anti-persistent cells, $T\le7$, $B\le3$, against the exact sequence-form solver: $\max|U-V^\star|=8.9\times10^{-16}$ and $\max|L-V^\star|=1.1\times10^{-13}$; 10 of the 40 cells have a positive premium.
+\end{itemize}
+
+\input{app_structure}
+
+\section{Full premium curves}
+\label{app:curves}
+
+% Source: docs/paper4_continuation/rbdp/E2_E3_SCALING_PREMIUM.md section 1 (lattice solver, G = 401).
+\begin{table}[!htbp]
+\centering
+\caption{$\rhoG(T)$ for $\eta=2/3$ ($r=1/3$), $e=1/10$, $\alpha=1/10$, $c=k=0$, $d=1$.}
+\small
+\begin{tabular}{ccccccccc}
+\toprule
+$B$ & $T=6$ & 8 & 12 & 16 & 24 & 32 & 64 & 100\\
+\midrule
+1 & 0.3352 & 0.3335 & 0.3333 & 0.3333 & 0.3333 & 0.3333 & 0.3333 & 0.3333\\
+2 & 0.2133 & 0.2041 & 0.2004 & 0.2000 & 0.2000 & 0.2000 & 0.2000 & 0.2000\\
+3 & 0.1701 & 0.1543 & 0.1454 & 0.1434 & 0.1429 & 0.1429 & 0.1429 & 0.1429\\
+4 & 0.1603 & 0.1666 & 0.1254 & 0.1130 & 0.1113 & 0.1111 & 0.1111 & 0.1111\\
+5 & 0.1612 & 0.1806 & 0.1486 & 0.1276 & 0.1179 & 0.1143 & 0.1135 & 0.1135\\
+6 & 0.1612 & 0.1999 & 0.2032 & 0.1817 & 0.1520 & 0.1433 & 0.1404 & 0.1404\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{$\rhoG(T)$ for $\eta=3/4$ ($r=1/2$), same settings. ``--'': not run.}
+\small
+\begin{tabular}{ccccccccc}
+\toprule
+$B$ & $T=6$ & 8 & 12 & 16 & 32 & 64 & 100 & 200\\
+\midrule
+1 & 0.2619 & 0.2529 & 0.2502 & 0.2500 & 0.2500 & 0.2500 & 0.2500 & 0.2500\\
+2 & 0.1746 & 0.1564 & 0.1458 & 0.1436 & 0.1429 & 0.1429 & 0.1429 & 0.1429\\
+3 & 0.2227 & 0.1956 & 0.1488 & 0.1188 & 0.1001 & 0.1000 & 0.1000 & 0.1000\\
+4 & 0.2944 & 0.2852 & 0.2292 & 0.1832 & 0.1414 & 0.1380 & 0.1379 & 0.1379\\
+5 & 0.3120 & 0.3694 & 0.3318 & 0.2858 & 0.2240 & 0.2141 & 0.2139 & 0.2139\\
+6 & 0.3120 & 0.4139 & 0.4294 & 0.4001 & 0.3216 & 0.3039 & 0.3034 & --\\
+7 & -- & -- & -- & 0.4559 & 0.3881 & 0.3687 & 0.3680 & --\\
+8 & -- & -- & -- & 0.4752 & 0.4189 & 0.4018 & 0.4010 & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{$\rhoG(T)$ for $\eta=9/10$ ($r=4/5$), same settings.}
+\small
+\begin{tabular}{ccccccccc}
+\toprule
+$B$ & $T=6$ & 8 & 12 & 16 & 24 & 32 & 64 & 100\\
+\midrule
+1 & 0.1799 & 0.1454 & 0.1166 & 0.1065 & 0.1011 & 0.1002 & 0.1000 & 0.1000\\
+2 & 0.2818 & 0.2692 & 0.2101 & 0.1514 & 0.0705 & 0.0543 & 0.0527 & 0.0526\\
+3 & 0.5154 & 0.4714 & 0.3551 & 0.2713 & 0.1703 & 0.1542 & 0.1489 & 0.1460\\
+4 & 0.5178 & 0.5434 & 0.4437 & 0.3498 & 0.2548 & 0.2326 & 0.2227 & 0.2218\\
+5 & 0.5633 & 0.6211 & 0.5279 & 0.4161 & 0.3244 & 0.2913 & 0.2699 & 0.2688\\
+6 & 0.5633 & 0.6293 & 0.5496 & 0.4344 & 0.3391 & 0.3055 & 0.2783 & 0.2762\\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+% Source: docs/paper4_continuation/rbdp/results/kstate_premium_v{1,2,3}.jsonl; rows from scripts/paper4_continuation/rbdp/kstate/make_kstate_table.py.
+\begin{table*}[!htbp]
+\centering
+\caption{Relative premium $\rhoG(T)$ for alternatives with $K=3$ and $K=4$ hidden regimes (Section~\ref{sec:e3}): cyclic chains that advance one regime with probability $\eta$ and otherwise stay, challenger win probabilities $(0.1,0.5,0.9)$ for $K=3$ and $(0.1,0.35,0.65,0.9)$ for $K=4$, uniform prior, $\alpha=1/10$, $c=k=0$, $d=1$. Solved exactly on the reachable beliefs; -- means not run. The 21 cells at $T\in\{4,12\}$ are in the result files. $\Gamma$: absolute premium at the row's largest horizon, in units of one round's loss. Last column: largest worst-case adaptive risk of the i.i.d.-optimal policy over the row, in units of $\alpha$; RB-DP's is $\alpha$ in every cell.}
+\label{tab:kstate}
+\small
+\begin{tabular}{cccccccccccccc}
+\toprule
+$K$ & $\eta$ & $B$ & $T=8$ & 16 & 20 & 24 & 32 & 48 & 64 & 100 & $\Gamma$ & i.i.d.\ risk$/\alpha$\\
+\midrule
+3 & $2/3$ & 1 & 0.3500 & 0.3335 & -- & 0.3333 & 0.3333 & 0.3333 & 0.3333 & 0.3333 & 0.0053 & 2\\
+3 & $2/3$ & 2 & 0.1990 & 0.1628 & -- & 0.1624 & 0.1624 & 0.1624 & 0.1624 & -- & 0.0045 & 4\\
+3 & $2/3$ & 3 & 0.1416 & 0.1260 & -- & 0.1266 & 0.1266 & 0.1266 & -- & -- & 0.0050 & 4\\
+3 & $2/3$ & 4 & 0.1427 & 0.0912 & 0.0883 & -- & -- & -- & -- & -- & 0.0045 & 4\\
+3 & $3/4$ & 1 & 0.2394 & 0.2372 & -- & 0.2373 & 0.2373 & 0.2373 & 0.2373 & 0.2373 & 0.0071 & 2\\
+3 & $3/4$ & 2 & 0.1690 & 0.1392 & -- & 0.1348 & 0.1346 & 0.1346 & 0.1346 & -- & 0.0071 & 2\\
+3 & $3/4$ & 3 & 0.1318 & 0.0982 & -- & 0.0965 & 0.0951 & 0.0940 & -- & -- & 0.0071 & 4\\
+3 & $3/4$ & 4 & 0.1030 & 0.1023 & 0.0754 & -- & -- & -- & -- & -- & 0.0065 & 4\\
+3 & $9/10$ & 1 & 0.1212 & 0.1282 & -- & 0.1119 & 0.1111 & 0.1102 & 0.1102 & 0.1102 & 0.0095 & 2\\
+3 & $9/10$ & 2 & 0.1937 & 0.1791 & -- & 0.1176 & 0.0788 & 0.0593 & 0.0585 & 0.0583 & 0.0095 & 2\\
+3 & $9/10$ & 3 & 0.1954 & 0.3473 & -- & 0.2940 & 0.2563 & 0.1938 & -- & -- & 0.0515 & 4\\
+3 & $9/10$ & 4 & 0.3182 & 0.4372 & 0.4075 & -- & -- & -- & -- & -- & 0.1451 & 4\\
+\midrule
+4 & $2/3$ & 1 & 0.1254 & 0.1586 & -- & 0.1528 & 0.1529 & -- & -- & -- & 0.0046 & 2\\
+4 & $2/3$ & 2 & 0.0891 & 0.0961 & -- & 0.0863 & 0.0838 & -- & -- & -- & 0.0046 & 4\\
+4 & $2/3$ & 3 & 0.2096 & 0.0859 & -- & 0.0620 & 0.0611 & -- & -- & -- & 0.0047 & 4\\
+4 & $3/4$ & 1 & 0.1801 & 0.1585 & -- & 0.1582 & 0.1567 & -- & -- & -- & 0.0061 & 2\\
+4 & $3/4$ & 2 & 0.1664 & 0.0948 & -- & 0.0915 & 0.0868 & -- & -- & -- & 0.0060 & 4\\
+4 & $3/4$ & 3 & 0.2380 & 0.1376 & -- & 0.0861 & 0.0641 & -- & -- & -- & 0.0061 & 4\\
+4 & $9/10$ & 1 & 0.2452 & 0.1226 & -- & 0.0898 & 0.0836 & -- & -- & -- & 0.0077 & 2\\
+4 & $9/10$ & 2 & 0.3148 & 0.2243 & -- & 0.1950 & 0.1527 & -- & -- & -- & 0.0260 & 4\\
+4 & $9/10$ & 3 & 0.2783 & 0.3286 & -- & 0.2712 & 0.2332 & -- & -- & -- & 0.0576 & 4\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Full baseline table}
+\label{app:e4}
+
+On 40 cells (Table~\ref{tab:e4}) we compare RB-DP with two causal-safe alternatives at $\alpha=1/10$: the i.i.d.-optimal policy repaired by mixing with never-promote, and a stake-1 e-process gate with threshold $\theta\in\{2,4,8\}$, safe by Ville's inequality~\citep{ville1939etude,ramdas2023gametheoretic}. No safe baseline beats RB-DP. On anti-persistent chains the repair captures 0.47 to 0.68 of RB-DP's value of information and the e-process gate 0.74 to 0.96; with $c=1/100$, $k=1/20$ the order flips (0.89 to 0.92 and 0.72 to 0.80). The unrepaired i.i.d.\ policy has more value of information than RB-DP but is unsafe ($2\alpha$ to $4\alpha$ without costs, $1.33\alpha$ with them).
+
+% Source: docs/paper4_continuation/rbdp/E1_E4_VALIDATION_BASELINES.md E4 table. Rows with zero VOI (asym(1/4,3/4)) omitted.
+\begin{longtable}{rlrcrrrrr}
+\caption{All E4 cells with nonzero value of information ($\alpha=1/10$, $e=1/10$, prior $1/2$, $d=1$). Shares are of RB-DP's VOI. The e-gate risk is the Ville bound; $T=8$ RB-DP values equal the certified exact causal VOI to five digits.}\\
+\toprule
+$T$ & chain & $B$ & $c,k$ & VOI RB-DP & repair & e-gate & i.i.d.-opt VOI & risk$/\alpha$\\
+\midrule
+\endhead
+8 & anti 2/3 & 2 & 0, 0 & 0.03121 & 0.628 & 0.744 & 0.03921 & 2.00\\
+8 & anti 2/3 & 3 & 0, 0 & 0.04388 & 0.591 & 0.818 & 0.05188 & 2.00\\
+8 & anti 3/4 & 2 & 0, 0 & 0.05800 & 0.593 & 0.815 & 0.06875 & 2.00\\
+8 & anti 3/4 & 3 & 0, 0 & 0.07618 & 0.622 & 0.859 & 0.09471 & 2.00\\
+8 & anti 9/10 & 2 & 0, 0 & 0.13804 & 0.684 & 0.875 & 0.18889 & 2.00\\
+8 & anti 9/10 & 3 & 0, 0 & 0.16374 & 0.473 & 0.852 & 0.30978 & 4.00\\
+8 & pers 1/10 & 2 & 0, 0 & 0.34000 & 1.000 & 1.000 & 0.34000 & 1.00\\
+8 & pers 1/10 & 3 & 0, 0 & 0.50808 & 1.000 & 1.000 & 0.50808 & 1.00\\
+8 & pers 1/4 & 2 & 0, 0 & 0.09450 & 1.000 & 1.000 & 0.09450 & 1.00\\
+8 & pers 1/4 & 3 & 0, 0 & 0.12834 & 1.000 & 1.000 & 0.12834 & 1.00\\
+8 & anti 3/4 & 2 & 1/100, 1/20 & 0.03060 & 0.918 & 0.722 & 0.03747 & 1.33\\
+8 & anti 3/4 & 3 & 1/100, 1/20 & 0.04570 & 0.888 & 0.803 & 0.05409 & 1.33\\
+8 & pers 1/4 & 2 & 1/100, 1/20 & 0.08190 & 1.000 & 1.000 & 0.08190 & 1.00\\
+8 & pers 1/4 & 3 & 1/100, 1/20 & 0.10929 & 1.000 & 1.000 & 0.10929 & 1.00\\
+8 & asym & 2 & 0, 0 & 0.13290 & 0.618 & 0.894 & 0.16438 & 2.00\\
+8 & asym & 3 & 0, 0 & 0.14956 & 0.631 & 0.929 & 0.18862 & 2.00\\
+32 & anti 2/3 & 2 & 0, 0 & 0.03200 & 0.625 & 0.750 & 0.04000 & 2.00\\
+32 & anti 2/3 & 3 & 0, 0 & 0.04800 & 0.583 & 0.833 & 0.05600 & 2.00\\
+32 & anti 3/4 & 2 & 0, 0 & 0.06400 & 0.583 & 0.833 & 0.07467 & 2.00\\
+32 & anti 3/4 & 3 & 0, 0 & 0.09592 & 0.556 & 0.889 & 0.10659 & 2.00\\
+32 & anti 9/10 & 2 & 0, 0 & 0.24789 & 0.529 & 0.943 & 0.26213 & 2.00\\
+32 & anti 9/10 & 3 & 0, 0 & 0.36756 & 0.591 & 0.957 & 0.43459 & 2.00\\
+32 & pers 1/10 & 2 & 0, 0 & 0.46023 & 1.000 & 1.000 & 0.46023 & 1.00\\
+32 & pers 1/10 & 3 & 0, 0 & 0.75454 & 1.000 & 1.000 & 0.75454 & 1.00\\
+32 & pers 1/4 & 2 & 0, 0 & 0.09600 & 1.000 & 1.000 & 0.09600 & 1.00\\
+32 & pers 1/4 & 3 & 0, 0 & 0.13824 & 1.000 & 1.000 & 0.13824 & 1.00\\
+32 & anti 3/4 & 2 & 1/100, 1/20 & 0.03060 & 0.918 & 0.722 & 0.03747 & 1.33\\
+32 & anti 3/4 & 3 & 1/100, 1/20 & 0.04570 & 0.888 & 0.803 & 0.05409 & 1.33\\
+32 & pers 1/4 & 2 & 1/100, 1/20 & 0.08550 & 1.000 & 1.000 & 0.08550 & 1.00\\
+32 & pers 1/4 & 3 & 1/100, 1/20 & 0.12102 & 1.000 & 1.000 & 0.12102 & 1.00\\
+32 & asym & 2 & 0, 0 & 0.53567 & 0.537 & 1.000 & 0.57574 & 2.00\\
+32 & asym & 3 & 0, 0 & 0.65517 & 0.602 & 1.000 & 0.78824 & 2.00\\
+\bottomrule
+\end{longtable}
+
+% Source: docs/paper4_continuation/rbdp/results/betting_baseline_v1.jsonl (scripts/paper4_continuation/rbdp/baselines/betting_gate.py, run_betting.py).
+\paragraph{An HMM-informed betting gate.} The e-process gate above bets its whole stake on every label. The stronger gate P9 starts with wealth $E=1$ and, on a queried label $y$, updates $E\leftarrow E\,(1+\lambda(y-q))$ with the predictable stake $\lambda=\min\{f\max(\hat p-q,0)/(q(1-q)),1/q\}$, where $\hat p=\pos(\beta)$ is the fitted HMM's predicted win probability and $f\in\{1/2,1,2\}$ is a Kelly multiple, or the stake-1 bet $\lambda=1/q$. $E$ is a nonnegative supermartingale under every adaptive null. A cost-optimal controller on $(t,n,\beta,E)$ decides when to query and may promote only when $E\ge\theta$. Instead of Ville's bound, P9 is mixed with never-promote so that its exact worst-case adaptive risk is $\alpha$, and $f$ and $\theta\in[1.25,32]$ (14 values) are chosen to minimise cost. P6x is the stake-1 gate with the same exact calibration. The settings are $\eta\in\{1/4,2/3,3/4,9/10\}$ (symmetric chains, $e=1/10$, prior $1/2$), $(T,B)\in\{(16,2),(16,3),(16,4),(32,2),(32,3)\}$, $c\in\{0,1/100\}$, $k=0$ and $\alpha=1/10$. All three policies have adaptive risk exactly $\alpha$, and no betting gate is cheaper than RB-DP in any of the 40 settings (Table~\ref{tab:betting}). P9 ties RB-DP in 16 settings. It is cheaper than P6x only on $\eta=9/10$ with $B\ge3$, where Kelly stakes reach RB-DP's cost; elsewhere the stake-1 bet does as well as any Kelly stake. The gate's wealth grows only with challenger wins, so it cannot promote on an incumbent win, which on $\eta\in\{2/3,3/4\}$ predicts a challenger lead; RB-DP can spend part of its budget there.
+
+\begin{table}[!htbp]
+\centering
+\caption{Share of RB-DP's value of information captured by the HMM-informed betting gate P9, at label cost $c=0$ / $c=1/100$ ($\alpha=1/10$, $e=1/10$, $k=0$, $d=1$). P6x equals P9 except on $\eta=9/10$ with $B\ge3$, where it captures 0.919 to 0.957.}
+\label{tab:betting}
+\small
+\begin{tabular}{rrcccc}
+\toprule
+$T$ & $B$ & pers $1/4$ & anti $2/3$ & anti $3/4$ & anti $9/10$\\
+\midrule
+16 & 2 & 1.000 / 1.000 & 0.750 / 0.700 & 0.832 / 0.811 & 0.929 / 0.924\\
+16 & 3 & 1.000 / 1.000 & 0.833 / 0.799 & 0.885 / 0.870 & 1.000 / 1.000\\
+16 & 4 & 1.000 / 1.000 & 0.873 / 0.847 & 0.910 / 0.898 & 1.000 / 1.000\\
+32 & 2 & 1.000 / 1.000 & 0.750 / 0.700 & 0.833 / 0.812 & 0.943 / 0.938\\
+32 & 3 & 1.000 / 1.000 & 0.833 / 0.800 & 0.889 / 0.874 & 1.000 / 1.000\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Misspecified alternatives}
+\label{app:misspec}
+% Source: docs/paper4_continuation/rbdp/results/misspec_synthetic_v1.jsonl (emit_* rows) and misspec_synthetic_dep_v1.jsonl (scripts/paper4_continuation/rbdp/misspec/run_misspec.py).
+True chains: the five of Table~\ref{tab:e4} (anti $2/3$, $3/4$, $9/10$, asym, pers $1/4$; $e=1/10$, prior $1/2$), with $T=32$, $B\in\{2,3,4\}$, $c\in\{0,1/100\}$, $k=0$, $\alpha=1/10$. Planning chains: the eigenvalue $1-\eta_{01}-\eta_{10}$ multiplied by $1/2$ or $2$ (capped at $\pm0.96$) with the stationary law kept, or the emissions mapped to $1/2+f(e_s-1/2)$ with $f\in\{0.6,1.4\}$. RB-DP (P7), the repaired planner P5r and the unrepaired P5 are planned on the wrong chain; each runs on its own beliefs, and its expected cost is computed exactly on the true chain by a joint recursion over the planning and true beliefs (on the true chain itself this recursion reproduces the solver's cost exactly). Worst-case risk does not depend on the alternative, so P7 and P5r keep risk exactly $\alpha$ in all 120 cells, while P5 exceeds it in 94, by up to $4\alpha$. The oracle plans on the true chain. Table~\ref{tab:misspec} gives the share of the oracle's value of information that each safe planner keeps. RB-DP is cheaper than P5r in 91 cells and equal in 26.
+
+\begin{table}[!htbp]
+\centering
+\caption{Share of the correctly specified RB-DP's value of information kept by RB-DP and P5r planned on a wrong chain: median (minimum) over the 30 cells of each misspecification with positive value of information.}
+\label{tab:misspec}
+\small
+\begin{tabular}{lcc}
+\toprule
+planning chain & RB-DP & P5r\\
+\midrule
+dependence halved & 1.000 (0.779) & 0.581 (0.392)\\
+dependence doubled & 0.853 (0.127) & 0.476 (0.178)\\
+emissions toward $1/2$ & 1.000 (0.889) & 0.578 (0.325)\\
+emissions away from $1/2$ & 1.000 (0.995) & 0.581 (0.286)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Sparse RB-DP for larger label budgets}
+\label{app:sparse}
+% Source: docs/paper4_continuation/rbdp/results/premium_largeB_sparse_v1.jsonl (scripts/paper4_continuation/rbdp/sparse/run_premium_largeB.py; solver src/shiftlab/paper4/risk_budget_dp_sparse.py).
+Each table $V(t,\beta,\cdot,n)$ is convex and piecewise linear on the lattice (Theorem~\ref{thm:lattice}) but has few vertices. The sparse solver stores every belief row by its vertex list and carries out the Bellman step on vertex lists. Belief interpolation and the weights $p_0,p_1$ are evaluated on the union of the two rows' vertices. The query split $\min_{w_0\le w'}p_0V_0(w_0)+p_1V_1(\min(1,2w'-w_0))$ is an infimal convolution: merging the two rows' slope segments (with a flat tail for the clip at 1) gives the unconstrained minimiser, and the split is linear between known lattice candidates (merge boundaries, the points where the causal cap starts or stops binding, and the input vertices), so evaluating it there is exact. The hull vertices of $\min(F_1,F_2)$ are vertices of $F_1$ or $F_2$, so the hull over their union is exact. All values are therefore exact evaluations on the same lattice as the dense solver; only the work per row changes, from $O(2^B)$ to the number of vertices. At $T=32$, $\eta=3/4$, the dense solver takes 186\,s at $B=8$ and 445\,s at $B=9$, the sparse one 3.4\,s and 6.4\,s, and 11\,s at $B=12$; the $B=16$ cells take 5 to 70 minutes (both modes). On 81 cells ($T=12$, $B\le4$, five chains, both modes, $c\in\{0,1/100\}$, and one cell with $k>0$, $\alpha=1/20$) every table entry, root value, exact policy cost and risk agrees with the dense solver to $8\times10^{-15}$, and on the 12 long-horizon cells of Table~\ref{tab:e3} with $B\in\{6,8\}$, $\rhoG$ agrees to $4.3\times10^{-6}$. Rows have at most 8, 58 and 4{,}079 vertices (adaptive mode, $\eta=2/3,3/4,9/10$, $B=16$) against 655{,}361 lattice points. In all 45 cells run ($T\in\{32,64,100\}$; Table~\ref{tab:largeB} shows $T=100$) RB-DP has adaptive risk 0.1000 and $L$--$U$ brackets are at most $1.2\times10^{-3}$ wide in value.
+
+\begin{table}[!htbp]
+\centering
+\caption{Premium for larger label budgets with the sparse solver at $T=100$: relative premium $\rhoG$ and absolute premium $\Gamma$ in units of one round's loss. Same chains and settings as Table~\ref{tab:e3}; the $B=6,8$ entries match it.}
+\label{tab:largeB}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccc@{\hspace{10pt}}ccccc}
+\toprule
+& \multicolumn{5}{c}{$\rhoG$} & \multicolumn{5}{c}{$\Gamma$}\\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+$\eta$ & $B=6$ & 8 & 10 & 12 & 16 & $B=6$ & 8 & 10 & 12 & 16\\
+\midrule
+$2/3$ & 0.140 & 0.238 & 0.305 & 0.337 & 0.373 & 0.016 & 0.040 & 0.070 & 0.099 & 0.161\\
+$3/4$ & 0.303 & 0.401 & 0.405 & 0.403 & 0.404 & 0.084 & 0.179 & 0.251 & 0.326 & 0.500\\
+$9/10$ & 0.276 & 0.251 & 0.252 & 0.255 & 0.254 & 0.479 & 0.720 & 0.999 & 1.328 & 1.924\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Contemporary anytime-valid tests}
+\label{app:sota}
+% Source: docs/paper4_continuation/rbdp/results/phase13/ (panel.jsonl, replay.jsonl, stage5.jsonl, paper_numbers.json); audit docs/paper4_continuation/rbdp/PHASE13_FIDELITY_AUDIT.md; code scripts/paper4_continuation/rbdp/phase13/.
+\paragraph{Methods.} HZ is the binary growth-optimal e-value of~\citet{henzi2022valid}: boundary $1/2$ and alternative $\max(\hat p_t,1/2)$, with $\hat p_t$ the fitted HMM's prediction; its per-label e-values match the authors' R package to $2.4\times10^{-16}$. From~\citet{choe2024comparing} we use the one-sided and two-sided empirical Bernstein confidence sequences and the sub-exponential mixture e-process on $D=2Y-1$, valid for their weak null, which contains the adaptive null. From~\citet{waudbysmith2024betting} we use one-sided betting with aGRAPA and predictable plug-in empirical Bernstein bets. These five statistics are computed by the authors' packages for every queried-label sequence and looked up. SMT is Algorithm~1 of~\citet{sethi2026asymptotically} on the chain of queried labels with the null $\{P(1\mid x)\le1/2\}$; its KL projection has a closed form, which matches a numerical projection to $10^{-11}$. Because the purchased labels are not a Markov chain and the null is adaptive, its guarantees are not assumed. Every deployed policy is certified by the exact risk recursion instead.
+\paragraph{Protocol.} Each test is a promotion gate with three query schedules: query every round until the budget is spent; query when the fitted HMM predicts a challenger lead; or a cost-optimal controller under the gate, solved on RB-DP's belief grid. All methods see only the queried labels, share RB-DP's post-promotion controller, and are calibrated to exact worst-case adaptive risk $\alpha$ (threshold path with tie randomisation, or mixing with never-promote), with the cheapest member chosen by fitted-model cost. On held-out data each method is represented per dataset by its variant with the lowest fitted-model cost, and \emph{best} by the lowest over all 21 variants; no held-out outcome is used. On simulated windows all 42 executors reproduce their exact costs within three standard errors.
+\paragraph{Results.} In the 528 settings no calibrated variant is cheaper than RB-DP; the best one ties in 394 and RB-DP is cheaper in 134, including 92 of the 176 settings with $B=4$. On the 9{,}525 held-out windows of Section~\ref{sec:replay}, RB-DP has the lowest mean realised cost of all 44 policies run (13.80), and it is significantly cheaper than SMT and than 14 of the 21 calibrated variants (dataset-clustered bootstrap; Table~\ref{tab:sota}). With a switching cost $k=1/10$, and with a planning chain whose dependence is halved, no safe comparator is cheaper than RB-DP on any of the 44 chains ($T=32$, $B=4$).
+
+\begin{table}[!htbp]
+\centering
+\caption{RB-DP against contemporary anytime-valid tests. Panel: 528 cross-domain settings (exact in-model), counts of RB-DP cheaper / tie (no comparator is cheaper in any setting) and median share of RB-DP's VOI. Replay: 100 datasets, $T=32$, $B=4$, $\alpha=1/10$; mean realised cost, difference RB-DP $-$ method with dataset-clustered 95\% interval, and datasets on which RB-DP's mean is lower / equal / higher. RB-DP's mean realised cost is 13.799.}
+\label{tab:sota}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccc}
+\toprule
+& \multicolumn{2}{c}{panel} & \multicolumn{3}{c}{held-out replay}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}
+method & cheaper / tie & VOI & cost & RB-DP $-$ method & datasets\\
+\midrule
+HZ & 182 / 346 & 1.000 & 13.833 & $-0.034$ [$-0.083$, 0.014] & 43 / 21 / 36\\
+CR (3 variants) & 282 / 246 & 0.996 & 13.827 & $-0.028$ [$-0.076$, 0.022] & 45 / 13 / 42\\
+WSR (2 variants) & 282 / 246 & 0.996 & 13.832 & $-0.033$ [$-0.082$, 0.016] & 46 / 13 / 41\\
+SMT & 414 / 114 & 0.954 & 13.911 & $-0.112$ [$-0.173$, $-0.061$] & 59 / 10 / 31\\
+best of all & 134 / 394 & 1.000 & 13.828 & $-0.029$ [$-0.080$, 0.020] & 41 / 23 / 36\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Longer horizons.} Table~\ref{tab:sota64} repeats the replay at $T\in\{64,128\}$ and $B\in\{6,8\}$ with the same protocol and the sparse solver. All experiments in the table show favourable mean cost differences for RB-DP. RB-DP is significantly cheaper than HZ in all eight configurations, than CR and SMT in five each, and than WSR in three. Every policy has exact adaptive risk at most $\alpha$. The $B=8$ runs were capped by run time, so they cover the first datasets of a fixed list. For $T=128$, $B=8$ these are mostly exchange-rate series.
+
+\begin{table*}[!htbp]
+\centering
+\caption{Held-out replay at longer horizons: RB-DP minus each method's fit-selected variant, in mean realised cost per window (negative: RB-DP cheaper), with dataset-clustered 95\% bootstrap intervals below. Datasets: covered / with at least one full window, taken in a fixed order where fewer than all are covered (run-time cap).}
+\label{tab:sota64}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ccccc ccccc}
+\toprule
+$T$ & $B$ & $\alpha$ & datasets & RB-DP cost & HZ & CR & WSR & SMT & best of all\\
+\midrule
+64 & 6 & 0.10 & 100 / 100 & 26.813 & $-0.381$ & $-0.640$ & $-0.055$ & $-0.149$ & $-0.096$\\
+ & & & & & {\scriptsize[$-0.733$, $-0.085$]} & {\scriptsize[$-1.036$, $-0.325$]} & {\scriptsize[$-0.247$, $0.120$]} & {\scriptsize[$-0.397$, $0.061$]} & {\scriptsize[$-0.268$, $0.073$]}\\[1pt]
+64 & 6 & 0.05 & 100 / 100 & 27.570 & $-0.354$ & $-0.591$ & $-0.592$ & $-0.078$ & $-0.073$\\
+ & & & & & {\scriptsize[$-0.659$, $-0.118$]} & {\scriptsize[$-0.908$, $-0.318$]} & {\scriptsize[$-0.909$, $-0.341$]} & {\scriptsize[$-0.193$, $0.018$]} & {\scriptsize[$-0.189$, $0.024$]}\\[1pt]
+64 & 8 & 0.10 & 97 / 100 & 26.492 & $-0.307$ & $-0.308$ & $-0.233$ & $-0.711$ & $-0.129$\\
+ & & & & & {\scriptsize[$-0.552$, $-0.096$]} & {\scriptsize[$-0.476$, $-0.171$]} & {\scriptsize[$-0.381$, $-0.104$]} & {\scriptsize[$-1.084$, $-0.410$]} & {\scriptsize[$-0.297$, $0.023$]}\\[1pt]
+64 & 8 & 0.05 & 74 / 100 & 27.350 & $-0.470$ & -- & $-0.004$ & $-0.506$ & $-0.034$\\
+ & & & & & {\scriptsize[$-0.864$, $-0.175$]} & -- & {\scriptsize[$-0.141$, $0.141$]} & {\scriptsize[$-0.925$, $-0.191$]} & {\scriptsize[$-0.169$, $0.108$]}\\[1pt]
+128 & 6 & 0.10 & 98 / 98 & 53.080 & $-1.281$ & $-2.241$ & $-0.368$ & $-0.678$ & $-0.587$\\
+ & & & & & {\scriptsize[$-2.283$, $-0.444$]} & {\scriptsize[$-3.459$, $-1.275$]} & {\scriptsize[$-0.956$, $0.146$]} & {\scriptsize[$-1.374$, $-0.090$]} & {\scriptsize[$-1.195$, $-0.098$]}\\[1pt]
+128 & 6 & 0.05 & 98 / 98 & 54.374 & $-1.204$ & $-1.716$ & $-1.669$ & $-0.307$ & $-0.391$\\
+ & & & & & {\scriptsize[$-2.008$, $-0.432$]} & {\scriptsize[$-2.689$, $-0.953$]} & {\scriptsize[$-2.628$, $-0.853$]} & {\scriptsize[$-0.652$, $0.005$]} & {\scriptsize[$-0.729$, $-0.077$]}\\[1pt]
+128 & 8 & 0.10 & 31 / 98 & 58.606 & $-0.446$ & $-0.013$ & $-0.138$ & $-1.031$ & $-0.110$\\
+ & & & & & {\scriptsize[$-0.932$, $-0.078$]} & {\scriptsize[$-0.473$, $0.379$]} & {\scriptsize[$-0.839$, $0.375$]} & {\scriptsize[$-2.310$, $-0.100$]} & {\scriptsize[$-0.553$, $0.223$]}\\[1pt]
+128 & 8 & 0.05 & 32 / 98 & 59.712 & $-1.312$ & -- & -- & $-0.937$ & --\\
+ & & & & & {\scriptsize[$-2.585$, $-0.425$]} & -- & -- & {\scriptsize[$-1.960$, $-0.143$]} & --\\[1pt]
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/fig_gap.pdf}
+\caption{RB-DP against the contemporary tests by label budget and horizon. (a) Share of the 528 cross-domain settings in which RB-DP is strictly cheaper than the best calibrated comparator (fit-selected over all 21 variants), which grows with $B$; in the others they tie. (b) Held-out replay at $\alpha=1/10$: RB-DP minus each method's fit-selected variant, mean realised cost per window, with dataset-clustered 95\% bootstrap intervals; datasets in parentheses ($B=8$ coverage capped by run time; the datasets differ across configurations). Table~\ref{tab:sota64} also gives $\alpha=1/20$.}
+\label{fig:gap}
+\end{figure}
+
+\section{Replay robustness}
+\label{app:replay12}
+
+% Source: docs/paper4_continuation/rbdp/real_data/results/phase12a_cluster.md (scripts/paper4_continuation/rbdp/real_data/run_phase12_cluster.py).
+\paragraph{Dataset-level intervals.} Table~\ref{tab:cluster} repeats the base replay comparison ($T=32$, $B=4$) with the dataset as the unit of resampling (4{,}000 bootstrap resamples, seed 20261119). Clustered intervals resample datasets and then windows within each drawn dataset; equal-weighted means count each dataset once.
+
+\begin{table}[!htbp]
+\centering
+\caption{RB-DP minus each safe baseline in realised cost per window (negative: RB-DP cheaper), base replay. Window-weighted difference with dataset-clustered 95\% interval; equal-weighted difference with dataset-bootstrap 95\% interval; datasets on which RB-DP is cheaper / tied / dearer.}
+\label{tab:cluster}
+\small
+\begin{tabular}{lccc}
+\toprule
+Baseline & Window-weighted & Equal-weighted & Datasets\\
+\midrule
+P1 & $-0.119$ $[-0.213,-0.030]$ & $-0.101$ $[-0.184,-0.013]$ & 64 / 0 / 36\\
+P2 & $-0.039$ $[-0.116,+0.040]$ & $-0.039$ $[-0.128,+0.050]$ & 59 / 0 / 41\\
+P6 & $-0.374$ $[-0.520,-0.247]$ & $-0.513$ $[-0.668,-0.372]$ & 70 / 12 / 18\\
+P3c & $-0.051$ $[-0.129,+0.025]$ & $-0.070$ $[-0.185,+0.033]$ & 60 / 0 / 40\\
+P4c & $-2.035$ $[-4.349,-0.455]$ & $-1.490$ $[-2.485,-0.710]$ & 67 / 2 / 31\\
+P5r & $+0.001$ $[-0.010,+0.012]$ & $-0.002$ $[-0.006,+0.001]$ & 3 / 95 / 2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% Source: docs/paper4_continuation/rbdp/real_data/results/phase12b_summary.md (scripts/paper4_continuation/rbdp/real_data/run_phase12_robust.py, run_phase12_summary.py).
+\paragraph{One factor at a time.} Table~\ref{tab:robust} reruns the replay ($\alpha=0.1$, $c=0.01$) for the solver-based policies with one factor changed. The misspecified configurations plan with a perturbed model while the labels stay real: \emph{persist up} halves both switching probabilities, \emph{persist down} doubles them, and \emph{emit widen} scales the emissions away from $1/2$ by 1.4 (all clipped to $[0.02,0.98]$). The dataset is the unit of analysis. A dataset counts only if its held-out half yields at least one window, which removes two datasets at $T=128$. In expected cost under the planning model, RB-DP's advantage over P5r also grows with $B$ and $T$: on average 0.002 at the base setting, 0.031 at $B=6$ and 0.146 at $T=128$, and up to 2.64 on a single dataset at $T=128$.
+
+\begin{table*}[!htbp]
+\centering
+\caption{Replay robustness: RB-DP (P7) against the repaired i.i.d.\ planner P5r, the strongest safe baseline. Equal-weighted mean realised cost over datasets; difference P7 $-$ P5r with dataset-bootstrap 95\% interval (negative: RB-DP cheaper); datasets on which RB-DP is cheaper / tied / dearer; largest exact worst-case adaptive risk over datasets, in units of $\alpha$, for P7, the unrepaired i.i.d.\ planner P5 and P5r.}
+\label{tab:robust}
+\small
+\begin{tabular}{lcccccccccc}
+\toprule
+Configuration & $T$ & $B$ & $k$ & Datasets & P7 & P5r & P7 $-$ P5r & Datasets & \multicolumn{2}{c}{Max risk$/\alpha$}\\
+ & & & & & & & & & P7, P5r & P5\\
+\midrule
+Base & 32 & 4 & 0 & 100 & 14.470 & 14.472 & $-0.002$ $[-0.006,+0.001]$ & 3 / 95 / 2 & 1 & 2.00\\
+$B=6$ & 32 & 6 & 0 & 100 & 13.982 & 14.033 & $-0.051$ $[-0.102,-0.009]$ & 7 / 91 / 2 & 1 & 6.00\\
+$T=64$ & 64 & 4 & 0 & 100 & 29.087 & 29.097 & $-0.010$ $[-0.027,+0.001]$ & 4 / 93 / 3 & 1 & 6.00\\
+$T=128$ & 128 & 4 & 0 & 98 & 58.185 & 58.512 & $-0.328$ $[-0.751,+0.010]$ & 8 / 79 / 11 & 1 & 6.25\\
+$k=0.05$ & 32 & 4 & 0.05 & 100 & 14.462 & 14.466 & $-0.004$ $[-0.014,+0.002]$ & 2 / 96 / 2 & 1 & 2.00\\
+$k=0.2$ & 32 & 4 & 0.2 & 100 & 14.520 & 14.519 & $+0.001$ $[+0.000,+0.002]$ & 0 / 98 / 2 & 1 & 1.33\\
+Persist up & 32 & 4 & 0 & 100 & 14.439 & 14.439 & $0.000$ $[0.000,0.000]$ & 0 / 100 / 0 & 1 & 1.00\\
+Persist down & 32 & 4 & 0 & 100 & 14.641 & 14.661 & $-0.020$ $[-0.050,+0.004]$ & 11 / 83 / 6 & 1 & 4.00\\
+Emit widen & 32 & 4 & 0 & 100 & 14.593 & 14.598 & $-0.004$ $[-0.013,+0.001]$ & 2 / 97 / 1 & 1 & 2.00\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Eligibility criteria and screening ledger}
+\label{app:protocol}
+
+\paragraph{Inclusion rule.} Each candidate source is turned into a binary stream built from levels, with its bit rule declared before fitting. We fit the two-state model by maximum likelihood with twenty random restarts and evaluate it with the solver in both label orientations at $d=1$, $T\in\{16,32\}$, $B\in\{1,\dots,4\}$, $\alpha=0.1$. A stream enters the evaluation set when (i) its fit passes $G_1$ and $G_2$ (Figure~\ref{fig:screen}), (ii) some cell has $\rhoG>10^{-3}$ and value of information $C_0-\Vi\ge0.1$, and (iii) at most one of five random time-shuffles of the stream is also positive. The shuffle control removes temporal structure while keeping the marginal rate. All 44 evaluated streams have zero positive shuffles.
+
+\paragraph{Rationale and eligibility.} The choice of domains and sources is motivated in Section~\ref{sec:panel}. The criteria above are the eligibility conditions applied to each candidate within those sources. Criterion (i) ensures the solver runs on chains the model describes; (ii) ensures the decision problem is non-trivial and that the adaptive and i.i.d.\ constraints lead to different optima, so that comparing policies is informative; (iii) rules out marginal-rate effects as an explanation.
+
+\paragraph{Two screens.} The first screen gave 35 streams (18 texts, five proteins, two geyser datasets and ten promotion streams) under a protocol written before any series was fitted. A second screen applied the same rule and added nine: covtype, Elec2, two geyser recordings (Old Faithful from 2020 on, and Grand) and five texts (Afrikaans, Breton, Galician, Interlingua, Estonian).
+
+\paragraph{Ledger.} Every attempted candidate is recorded with its outcome in the order tried, and no candidate is dropped after its premium is seen. The ledger files in the supplement (\texttt{attempts*.jsonl}) hold 327 distinct record identifiers, including noise controls, sources screened out before fitting, and retries, which have their own identifiers. In the second screen 84 sources were attempted: 9 admitted, 21 evaluated with no premium, 31 rejected at the fit gates, 8 too short, 13 unavailable at the source, one already evaluated earlier, and one positive source not admitted (below). A retried fetch supersedes the failed record, and the original failure stays in the status text.
+
+\paragraph{Eligibility reconciliation.} 47 ledger records are positive under the evaluator; 44 are admitted. The three that are not: a language stream whose book, chosen by the registered most-popular rule, is an English translation (no substitute was drawn); and the Tetouan power zones 2 and 3, which are positive under the evaluator but have no shuffle control recorded, so they do not meet rule (iii) as recorded. The panel is therefore reported at 44, the count that meets every rule as recorded.
+
+\paragraph{Shared sources.} Several evaluated streams share a source: three electricity meters come from one UCI table, two PM2.5 cities from one UCI table, and the \texttt{faithful}, \texttt{geyser} and Old Faithful 2020 streams are recordings of one geyser. Ten of the twelve promotion streams also appear in the replay inventory; in the replay, each dataset's model is fitted on its first half and run on its second half. No two replay streams have identical cached loss files.
+
+\paragraph{Replay denominator.} The inventory holds 114 cached promotion datasets. Of these, 102 were evaluated (10 had fitted emissions that do not straddle $1/2$, and two had too few fit rounds), and 100 were replayed (two evaluated datasets, \texttt{uci\_occupancy} and \texttt{FOREX nzdusd}, had only 59 and 63 held-out rounds). The 100 replayed datasets give 9{,}525 windows.
+
+\section{Real-stream details}
+\label{app:realdetails}
+
+\paragraph{Sources.} Texts are public-domain books from Project Gutenberg (ebook numbers in parentheses), read as vowel (1) / consonant (0) streams of 3{,}000 letters: English (1342), French (78027), German (78079), Spanish (61851), Italian (61885), Portuguese (62383), Dutch (76280), Swedish (65580), Danish (24747), Finnish (78071), Hungarian (41504), Polish (31536), Czech (13083), Latin (227), Romanian (35323), Catalan (78123), Esperanto (78054), Welsh (9842), Afrikaans (16543), Breton (23685), Galician (59037), Interlingua (15949) and Estonian (44217). The last five come from the second screen, where the book was fixed by rule before any fit: the most popular plain-text book for the language in the Gutendex catalogue, read at letters 2000 to 5000. Proteins are UniProt sequences read as hydrophobic/polar streams: elastin from human (P15502), cow (P04985), chicken (P07916) and sheep (P11547), and spidroin-2 from \emph{Trichonephila clavipes} (P46804). The geyser streams are waiting times above 70 minutes in the \texttt{faithful}~\citep{azzalini1990faithful} and \texttt{geyser} datasets of the R packages \texttt{datasets} and \texttt{MASS}. The two further geyser streams come from the GeyserTimes archive (\texttt{geysertimes.org/archive/geysers}, per-geyser eruption files for Old Faithful and Grand): the stream is 1 when an inter-eruption interval exceeds the median of the first 3{,}000 used intervals. We keep only eruptions whose primary ID equals the eruption ID, that are not approximated (A=0) and not questionable (q=0), and we drop intervals longer than three times the geyser's median interval, since they span unobserved eruptions; Old Faithful is restricted to eruptions from 1 January 2020 on, an independent recent recording of the same geyser. Promotion streams are challenger-wins indicators on disagreement rounds of cached paired 0/1 losses from chronological incumbent/challenger runs (3{,}000 disagreement rounds each). The underlying tables are public: \texttt{openml\_ldpa} is OpenML data id 1483 (localisation data for person activity); \texttt{appliances} is the UCI Appliances Energy Prediction data; \texttt{beijing\_pm25} is UCI Beijing PM2.5 (id 381); PM2.5 Shanghai and Shenyang come from UCI PM2.5 Data of Five Chinese Cities (id 394); the electricity meters come from UCI ElectricityLoadDiagrams20112014 (id 321); Tetouan power zone 1 is UCI Tetouan City Power Consumption (id 849); \texttt{FOREX aud/sgd} is the hourly close series on OpenML (data id 41762); \texttt{covtype} is the UCI Covertype data (\texttt{covtype.data.gz}) in its published row order; and Elec2 is the New South Wales electricity data on OpenML (\texttt{electricity}, data id 151).
+
+
+% Source: generated by make_tables.py from docs/paper4_continuation/rbdp/real_data/results/attempts*.jsonl.
+\begin{longtable}{llrrrrr}
+\caption{The 44 streams of the cross-domain evaluation (23 linguistic, 5 protein, 4 geyser, 12 model-promotion). $r_1$: lag-1 autocorrelation of the stream; best $\rhoG$ over the evaluated cells (cell in parentheses) and the absolute premium $\Gamma$ in that cell; adaptive risk of the i.i.d.-optimal policy in that cell ($\alpha=0.1$). $\Gamma$ is in units of one round's loss; it ranges from 0.0009 to 0.29 (median 0.085), with medians 0.12 (linguistic), 0.046 (protein), 0.084 (geyser) and 0.010 (model promotion). Rows are generated from the screening result files in the supplement. All 44 have 0 of 5 positive shuffles.}
+\label{tab:real35}\\
+\toprule
+dataset & type & $n$ & $r_1$ & best $\rhoG$ (cell) & $\Gamma$ & i.i.d.-opt risk\\
+\midrule
+\endfirsthead
+\toprule
+dataset & type & $n$ & $r_1$ & best $\rhoG$ (cell) & $\Gamma$ & i.i.d.-opt risk\\
+\midrule
+\endhead
+% BEGIN real35 (generated by make_tables.py --write)
+English & text & 3000 & $-0.383$ & 0.200 (T16 B4) & 0.1184 & 0.325\\
+French & text & 3000 & $-0.366$ & 0.346 (T16 B4) & 0.1150 & 0.325\\
+German & text & 3000 & $-0.347$ & 0.150 (T16 B3) & 0.0801 & 0.2\\
+Spanish & text & 3000 & $-0.534$ & 0.415 (T32 B4) & 0.2793 & 0.325\\
+Italian & text & 3000 & $-0.488$ & 0.414 (T32 B4) & 0.2311 & 0.325\\
+Portuguese & text & 3000 & $-0.432$ & 0.200 (T16 B4) & 0.0336 & 0.4\\
+Dutch & text & 3000 & $-0.346$ & 0.201 (T16 B4) & 0.1030 & 0.325\\
+Swedish & text & 3000 & $-0.489$ & 0.111 (T16 B3) & 0.0957 & 0.2\\
+Danish & text & 3000 & $-0.398$ & 0.139 (T16 B3) & 0.0892 & 0.2\\
+Finnish & text & 3000 & $-0.423$ & 0.340 (T32 B4) & 0.0957 & 0.325\\
+Hungarian & text & 3000 & $-0.554$ & 0.348 (T16 B4) & 0.2927 & 0.325\\
+Polish & text & 3000 & $-0.398$ & 0.203 (T16 B4) & 0.1262 & 0.325\\
+Czech & text & 3000 & $-0.384$ & 0.162 (T16 B4) & 0.1050 & 0.325\\
+Latin & text & 3000 & $-0.503$ & 0.425 (T16 B4) & 0.2338 & 0.325\\
+Romanian & text & 3000 & $-0.383$ & 0.159 (T16 B4) & 0.1034 & 0.325\\
+Catalan & text & 3000 & $-0.485$ & 0.417 (T16 B4) & 0.1746 & 0.325\\
+Esperanto & text & 3000 & $-0.544$ & 0.427 (T16 B4) & 0.2612 & 0.325\\
+Welsh & text & 3000 & $-0.335$ & 0.240 (T16 B4) & 0.1085 & 0.325\\
+Afrikaans & text & 3000 & $-0.250$ & 0.223 (T16 B4) & 0.0638 & 0.325\\
+Breton & text & 3000 & $-0.391$ & 0.352 (T16 B4) & 0.1465 & 0.325\\
+Galician & text & 3000 & $-0.513$ & 0.416 (T32 B4) & 0.2615 & 0.325\\
+Interlingua & text & 3000 & $-0.492$ & 0.414 (T16 B4) & 0.1689 & 0.325\\
+Estonian & text & 3000 & $-0.484$ & 0.418 (T16 B4) & 0.1809 & 0.325\\
+\midrule
+Elastin, human & protein & 786 & $-0.130$ & 0.092 (T16 B4) & 0.0186 & 0.3\\
+Elastin, bovine & protein & 747 & $-0.218$ & 0.234 (T16 B4) & 0.0558 & 0.325\\
+Elastin, chicken & protein & 750 & $-0.227$ & 0.170 (T16 B4) & 0.0573 & 0.325\\
+Elastin, sheep & protein & 100 & $-0.224$ & 0.143 (T16 B4) & 0.0463 & 0.325\\
+Spidroin-2 & protein & 627 & $+0.530$ & 0.176 (T32 B4) & 0.0191 & 0.5\\
+\midrule
+faithful, waiting $>70$ & geyser & 272 & $-0.498$ & 0.310 (T16 B4) & 0.2393 & 0.325\\
+geyser, waiting $>70$ & geyser & 299 & $-0.562$ & 0.440 (T16 B4) & 0.1115 & 0.8\\
+Old Faithful, 2020 on, interval $>$ median & geyser & 3000 & $-0.267$ & 0.279 (T32 B4) & 0.0556 & 0.325\\
+Grand geyser, interval $>$ median & geyser & 3000 & $-0.179$ & 0.299 (T16 B4) & 0.0482 & 0.4\\
+\midrule
+openml\_ldpa & promotion & 3000 & $+0.598$ & 0.114 (T32 B4) & 0.0177 & 0.25\\
+appliances & promotion & 3000 & $+0.706$ & 0.039 (T32 B4) & 0.0151 & 0.3\\
+beijing\_pm25 & promotion & 3000 & $+0.662$ & 0.013 (T32 B4) & 0.0048 & 0.3\\
+FOREX aud/sgd & promotion & 3000 & $-0.055$ & 0.025 (T32 B4) & 0.0027 & 0.3\\
+electricity MT\_005 & promotion & 3000 & $+0.552$ & 0.125 (T32 B4) & 0.0181 & 0.5\\
+electricity MT\_010 & promotion & 3000 & $+0.755$ & 0.094 (T32 B4) & 0.0137 & 0.25\\
+electricity MT\_029 & promotion & 3000 & $+0.682$ & 0.024 (T32 B4) & 0.0082 & 0.15\\
+PM2.5 Shanghai & promotion & 3000 & $+0.689$ & 0.012 (T32 B4) & 0.0051 & 0.3\\
+PM2.5 Shenyang & promotion & 3000 & $+0.664$ & 0.012 (T32 B4) & 0.0042 & 0.3\\
+Tetouan power, zone 1 & promotion & 3000 & $+0.802$ & 0.001 (T32 B4) & 0.0009 & 0.15\\
+covtype & promotion & 3000 & $+0.787$ & 0.022 (T32 B4) & 0.0121 & 0.15\\
+Elec2 (NSW electricity) & promotion & 3000 & $+0.697$ & 0.029 (T32 B4) & 0.0134 & 0.3\\
+% END real35
+\bottomrule
+\end{longtable}
+
+\input{app_delay2}
+
+\end{document}
