@@ -1,0 +1,51 @@
+{
+ "frozen": "2026-11-26 18:42:04",
+ "methods": {
+  "HZ": "Henzi & Ziegel (2022) binary e-value, alt = max(p_hat, 1/2), boundary 1/2 (eprob::evalue)",
+  "CR-EB": "Choe & Ramdas (2024) one-sided EB CS, confseq_eb(D, alpha, lo=-1, lcb_only=True, c=2); promote iff LCB > 0",
+  "CR-EB2": "Choe & Ramdas (2024) two-sided EB CS (package default), promote iff LCB > 0",
+  "CR-E": "Choe & Ramdas (2024) gamma-exponential mixture e-process, eprocess_expm(D, c=2, alpha_opt=alpha/2)",
+  "WSR-aG": "Waudby-Smith & Ramdas (2024) aGRAPA (lambda_aKelly), one-sided, truncation 1/2 / m",
+  "WSR-PE": "Waudby-Smith & Ramdas (2024) predictable plug-in EB (lambda_predmix_eb), one-sided, truncation 1/2 / m",
+  "SMT": "Sethi et al. (2026) Algorithm 1 on the queried-label chain, null {P(1|x) <= 1/2}"
+ },
+ "schedules": {
+  "front": "query every round until the budget is spent",
+  "hmm": "query iff p_hat > 1/2",
+  "opt": "cost-optimal query controller over (t, n, beta, statistic state), promote only if z >= tau; solved on RB-DP's belief grid (G = 201 + reachable points, linear interpolation; log-wealth grid of 801 points plus the gate level for HZ), executed by one-step lookahead at the exact belief, evaluated exactly on its forward tree"
+ },
+ "calibrations": {
+  "tb": "textbook threshold (E >= 1/alpha, LCB > 0, L >= beta), no repair",
+  "cal": "exact worst-case adaptive risk <= alpha: threshold path with tie randomisation (front, hmm) or gate level grid (opt), each also mixed with never-promote at a = alpha / risk; cheapest by fitted-model cost"
+ },
+ "selection": "best safe comparator per dataset = lowest exact fitted-model cost among variants with risk <= alpha + 1e-12",
+ "panel": {
+  "T": [
+   16,
+   32
+  ],
+  "B": [
+   2,
+   3,
+   4
+  ],
+  "alpha": [
+   0.05,
+   0.1
+  ],
+  "c": 0.01,
+  "k": 0,
+  "chains": 44
+ },
+ "replay": {
+  "T": 32,
+  "B": 4,
+  "alpha": 0.1,
+  "c": 0.01,
+  "k": 0.0,
+  "seed": 20261119,
+  "windows": "Phase 8 held-out windows"
+ },
+ "post_promotion": "RB-DP's post-promotion controller for every method (iidlib.Post)",
+ "stat_tables": "results/phase13/stat_tables.json (comparecast 1.0.0, confseq 0.0.11)"
+}
