@@ -1,0 +1,8 @@
+{
+ "rbdp_breakpoints": "only 1/2, for every belief tried",
+ "same_law": "breakpoint at w = P(win | beta) for each belief: 1/7, 2/5, 5/9, 9/11",
+ "robust_objective": "breakpoint at 2/3, slopes 3/2 and 0",
+ "three_outcomes": "breakpoint 5/8 (slopes 12/5, 8/5); one-step averages are ['0', '1', '1/2', '1/4', '3/4']",
+ "terminal_charge": "breakpoint kappa/2 for kappa = 3/7, 5/11",
+ "belief_dependent_cap": "breakpoint at q(beta)"
+}
