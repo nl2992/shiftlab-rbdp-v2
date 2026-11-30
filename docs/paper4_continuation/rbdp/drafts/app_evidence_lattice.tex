@@ -1,0 +1,28 @@
+% DRAFT (WP3, 2026-11-30). Not input by main.tex. Extends Theorems thm:reduction and thm:lattice.
+\subsection{Exact risk-budget optimisation under finite-state evidence constraints}
+\label{app:evlattice}
+
+An \emph{evidence automaton} is a finite set $Z$ with a start state $z_0$, a transition $\delta(z,y)$ read at every released label and an admissible set $A\subseteq Z\times\{0,\dots,B\}$. With $d=1$ every queried label is released before the next decision, so at a pre-promotion history with $n$ labels left, $B-n$ labels have been released and the state $z(h)$ is a function of them. A strategy is \emph{admissible} if it never promotes first at a history with $(z(h),B-n(h))\notin A$. The label count, the number of wins, the latest label and a fixed-bet e-process are automata of this kind. Let $W_X(t,\beta,n,w,z)$ be the infimum of expected alternative cost over admissible continuations with worst-case risk-to-go at most $w$, started unpromoted in $(t,\beta,n,z)$, and $V^\star_{X,A}$ the value of the constrained problem.
+
+\begin{theorem}[Exactness under evidence constraints]
+\label{thm:evlattice}
+Let $d=1$. (a) $V^\star_{X,A}=W_X(1,\beta_1,B,\alpha,z_0)$, $W_X(T+1,\cdot)=0$, and $W_X(t,\beta,n,\cdot,z)$ is the lower convex hull on $[0,1]$ of $f(w')=\min\{C_N(w'),C_Q(w')\}$ for $w'<1$ and $f(1)=\min\{C_N(1),C_Q(1),P_A\}$, with $P_A=P(t,n,\beta)$ if $(z,B-n)\in A$ and $P_A=+\infty$ otherwise, $C_N$ built from $W_X(t+1,\beta',n,\cdot,z)$ and $C_Q$ from $W_X(t+1,\beta_y,n-1,\cdot,\delta(z,y))$. (b) $W_X$ is nonincreasing and convex in $w$ and concave in $\beta$. (c) For rational $q=a/b$, $W_X(t,\beta,n,\cdot,z)$ is piecewise linear with all breakpoints in $L_n$ of Theorem~\ref{thm:lattice}, for every $z$. (d) The certified sandwich of Corollary~\ref{cor:sandwich} holds, with $T(B+1)G(N+1)|Z|$ states.
+\end{theorem}
+
+\begin{proof}
+\emph{Risk recursion.} Admissibility restricts $\pi(h)$ to be zero at some histories. It does not restrict the null, so Lemma~\ref{lem:risk} holds for every admissible strategy.
+
+\emph{State.} For a fixed continuation strategy the alternative cost depends on $h$ only through $(t,\beta,n)$ and its risk-to-go on none of $\beta,z$. The set of admissible continuations from $h$ depends on $h$ only through $(t,n,z(h))$, because the state after any further labels is obtained from $z(h)$ by $\delta$ and the released count from $n$. So $W_X$ is well defined and $V^\star_{X,A}=W_X(1,\beta_1,B,\alpha,z_0)$. Kuhn's theorem applies as before: admissibility is a condition on the support of promotions at public histories, and the equivalent behavioural strategy has the same support.
+
+\emph{Bellman equation and hull.} As in the proof of Theorem~\ref{thm:reduction}(c), a continuation is a choice of $\pi,\kappa$ and of continuations at the successors, which are distinct histories with states $z,\delta(z,0),\delta(z,1)$; if $(z,B-n)\notin A$ the point $(1,P)$ is removed from the mixture. The remaining steps are unchanged: $C_N$ and $C_Q$ are convex and nonincreasing in $w$ (the continuation functions $W_X(t+1,\cdot,z')$ are, for each $z'$ separately), and mixtures attain the hull. Removing the point $(1,P)$ leaves $f=\min(C_N,C_Q)$, which is nonincreasing on $[0,1]$. Never promoting is admissible, so all values are finite.
+
+\emph{Concavity.} For fixed $(t,n,z,w)$ the feasible set does not depend on $\beta$ and the cost of a fixed continuation is linear in the initial state distribution.
+
+\emph{Lattice.} Induct on $t$ for all $(\beta,n,z)$ together. The no-query branch inherits breakpoints in $L_n$ from $W_X(t+1,\beta',n,\cdot,z)$. In the query branch $g_y=\PP(y\mid\beta)\,W_X(t+1,\beta_y,n-1,\cdot,\delta(z,y))$ are convex, nonincreasing and piecewise linear with breakpoints in $L_{n-1}$; steps (ii), (iii) and (v) of Appendix~\ref{app:lattice} use nothing else about them, in particular not that $g_0$ and $g_1$ come from the same function. Step (iv) holds whether or not $f(1)$ is lowered to $P$, since $1\in L_n$.
+
+\emph{Sandwich.} Interpolation in $\beta$ bounds a concave function from below for each $z$, the Bellman operator is monotone, and the extracted policy is admissible by construction, so its exactly evaluated cost is an upper bound if its risk is at most $\alpha$.
+\end{proof}
+
+The automaton may also read $t$ and the query decisions, since both are public; only finiteness is used, for the size of the programme. Constraints that depend on the belief would break part (b): the feasible set would depend on $\beta$.
+
+\paragraph{Numerical checks.} The solver with the six rules of the ablation (none; one label; one win; two labels; latest label a win; fixed-bet e-process at least $2$) agrees with an independent linear programme over the full strategy tree on random cells under both nulls, every executed first promotion satisfies its rule, the exact adaptive risk is at most $\alpha$, no hull vertex leaves $L_n$, and a stronger rule never lowers the optimal cost (\texttt{tests/paper4/test\_risk\_budget\_dp\_evidence.py}).
