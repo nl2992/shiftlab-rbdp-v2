@@ -1,0 +1,61 @@
+{
+ "census": {
+  "n": 102,
+  "rho_le_1e3": 91,
+  "Gamma_max": 0.013002933266061056,
+  "unsafe": 11,
+  "risk_max": 4.0,
+  "unsafe_rho_median": 0.1297890152956983,
+  "unsafe_Gamma_max": 0.013002933266061056,
+  "unsafe_Gamma_median": 0.0009984937741780442,
+  "unsafe_risk": [
+   1.5,
+   1.575,
+   2.0,
+   2.0,
+   2.0,
+   2.0,
+   2.0,
+   2.0,
+   2.0,
+   2.0,
+   4.0
+  ],
+  "unsafe_rho": [
+   0.02163,
+   0.0243,
+   0.03084,
+   0.06319,
+   0.08582,
+   0.12979,
+   0.48675,
+   0.5,
+   0.5,
+   0.5,
+   0.50717
+  ],
+  "safe_and_free": 91,
+  "cells": 816,
+  "cells_rho_le_1e3": 744
+ },
+ "panel": {
+  "n": 528,
+  "chains": 44,
+  "iid_opt_unsafe": 348,
+  "price_le_1pct": 183,
+  "price_le_5pct": 214,
+  "unsafe_price_le_5pct": 34,
+  "unsafe_price_le_1pct": 3,
+  "unsafe_price_median": 0.1606764926900972,
+  "unsafe_price_q": [
+   0.0508814908861685,
+   0.10192479092958179,
+   0.1606764926900972,
+   0.2396676628417603,
+   0.3521269601312801
+  ],
+  "price_max": 0.47141981225242635,
+  "unsafe_risk_median": 2.0,
+  "risk_max": 8.0
+ }
+}
