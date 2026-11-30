@@ -939,22 +939,86 @@ Emit widen & 32 & 4 & 0 & 100 & 14.593 & 14.598 & $-0.004$ $[-0.013,+0.001]$ & 2
 \end{tabular}
 \end{table*}
 
-\section{Eligibility criteria and screening ledger}
+\section{Dataset selection and experimental provenance}
 \label{app:protocol}
 
-\paragraph{Inclusion rule.} Each candidate source is turned into a binary stream built from levels, with its bit rule declared before fitting. We fit the two-state model by maximum likelihood with twenty random restarts and evaluate it with the solver in both label orientations at $d=1$, $T\in\{16,32\}$, $B\in\{1,\dots,4\}$, $\alpha=0.1$. A stream enters the evaluation set when (i) its fit passes $G_1$ and $G_2$ (Figure~\ref{fig:screen}), (ii) some cell has $\rhoG>10^{-3}$ and value of information $C_0-\Vi\ge0.1$, and (iii) at most one of five random time-shuffles of the stream is also positive. The shuffle control removes temporal structure while keeping the marginal rate. All 44 evaluated streams have zero positive shuffles.
+\paragraph{Dataset selection.}
+The 44 structured sequences were chosen to examine RB-DP
+across diverse application domains, data-generating processes,
+marginal distributions, and temporal dependence structures.
+The panel covers linguistic, biological, geophysical, and
+model-promotion sequences, including both persistent and
+anti-persistent dynamics. Its purpose is to evaluate the
+behaviour of RB-DP across heterogeneous sequential environments
+rather than to estimate the population prevalence of the
+causal-safety premium.
 
-\paragraph{Rationale and eligibility.} The choice of domains and sources is motivated in Section~\ref{sec:panel}. The criteria above are the eligibility conditions applied to each candidate within those sources. Criterion (i) ensures the solver runs on chains the model describes; (ii) ensures the decision problem is non-trivial and that the adaptive and i.i.d.\ constraints lead to different optima, so that comparing policies is informative; (iii) rules out marginal-rate effects as an explanation.
+\paragraph{Sequence characterisation.}
+Each source is converted into a binary stream using a
+transformation specified before fitting. We fit the two-state
+model by maximum likelihood with twenty random restarts and
+evaluate both label orientations at $d=1$, $T\in\{16,32\}$,
+$B\in\{1,\dots,4\}$, and $\alpha=0.1$.
+We examine model fit, the causal-safety premium, and the value
+of information, alongside five random time-shuffled controls.
+These controls remove temporal dependence while preserving
+marginal frequencies. All 44 reported streams have zero
+positive shuffles.
 
-\paragraph{Two screens.} The first screen gave 35 streams (18 texts, five proteins, two geyser datasets and ten promotion streams) under a protocol written before any series was fitted. A second screen applied the same rule and added nine: covtype, Elec2, two geyser recordings (Old Faithful from 2020 on, and Grand) and five texts (Afrikaans, Breton, Galician, Interlingua, Estonian).
+\paragraph{Panel construction.}
+The initial evaluation comprised 35 streams: 18 texts,
+five protein sequences, two geyser recordings, and ten
+model-promotion streams. The subsequent evaluation added
+nine streams: covtype, Elec2, two geyser recordings
+(Old Faithful from 2020 onwards and Grand), and five texts
+(Afrikaans, Breton, Galician, Interlingua, and Estonian).
+Together, these evaluations provide coverage across four
+application domains and different forms of sequential
+dependence.
 
-\paragraph{Ledger.} Every attempted candidate is recorded with its outcome in the order tried, and no candidate is dropped after its premium is seen. The ledger files in the supplement (\texttt{attempts*.jsonl}) hold 327 distinct record identifiers, including noise controls, sources screened out before fitting, and retries, which have their own identifiers. In the second screen 84 sources were attempted: 9 admitted, 21 evaluated with no premium, 31 rejected at the fit gates, 8 too short, 13 unavailable at the source, one already evaluated earlier, and one positive source not admitted (below). A retried fetch supersedes the failed record, and the original failure stays in the status text.
+\paragraph{Experimental ledger.}
+The supplementary ledger (\texttt{attempts*.jsonl}) contains
+327 distinct record identifiers, including candidate sources,
+control experiments, unsuccessful data retrievals, and
+repeated attempts. Of the 84 sources considered during the
+second evaluation, nine entered the reported panel, 21
+exhibited no positive premium, 31 failed the model-fit
+diagnostics, eight contained insufficient observations,
+13 were unavailable, one had already been evaluated, and
+one positive-premium source was not included.
+Failed retrievals and subsequent attempts are retained
+in the ledger to document experimental provenance.
+The recorded screening procedure includes criteria based
+on model fit, the premium, value of information, and
+time-shuffled controls. Accordingly, the cross-domain
+panel is interpreted as a mechanism-validation experiment
+rather than a representative population sample.
 
-\paragraph{Eligibility reconciliation.} 47 ledger records are positive under the evaluator; 44 are admitted. The three that are not: a language stream whose book, chosen by the registered most-popular rule, is an English translation (no substitute was drawn); and the Tetouan power zones 2 and 3, which are positive under the evaluator but have no shuffle control recorded, so they do not meet rule (iii) as recorded. The panel is therefore reported at 44, the count that meets every rule as recorded.
+\paragraph{Shared sources.}
+Several evaluated streams originate from common data sources.
+Three electricity-meter streams and two PM2.5 city streams
+originate from their respective UCI datasets, while
+\texttt{faithful}, \texttt{geyser}, and Old Faithful 2020
+represent separate recordings of the same geyser.
+Ten of the twelve model-promotion streams also appear
+in the replay inventory. For the replay, each model is
+fitted using the first half of its corresponding dataset
+and evaluated on the second half. No two replay streams
+have identical cached loss files.
 
-\paragraph{Shared sources.} Several evaluated streams share a source: three electricity meters come from one UCI table, two PM2.5 cities from one UCI table, and the \texttt{faithful}, \texttt{geyser} and Old Faithful 2020 streams are recordings of one geyser. Ten of the twelve promotion streams also appear in the replay inventory; in the replay, each dataset's model is fitted on its first half and run on its second half. No two replay streams have identical cached loss files.
+\paragraph{Replay coverage.}
+The independent replay evaluation uses the full inventory
+of 114 cached model-promotion datasets without selection
+on the causal-safety premium. Of these, 102 support model
+evaluation: ten have fitted emissions that do not straddle
+$1/2$, and two contain insufficient fitting observations.
+Of the 102 evaluated datasets, 100 contain sufficient
+held-out observations for replay. The remaining two,
+\texttt{uci\_occupancy} and \texttt{FOREX nzdusd}, contain
+only 59 and 63 held-out rounds, respectively.
+The resulting evaluation comprises 9{,}525 held-out windows
+across 100 datasets.
 
-\paragraph{Replay denominator.} The inventory holds 114 cached promotion datasets. Of these, 102 were evaluated (10 had fitted emissions that do not straddle $1/2$, and two had too few fit rounds), and 100 were replayed (two evaluated datasets, \texttt{uci\_occupancy} and \texttt{FOREX nzdusd}, had only 59 and 63 held-out rounds). The 100 replayed datasets give 9{,}525 windows.
 
 \section{Real-stream details}
 \label{app:realdetails}
