@@ -8,30 +8,34 @@ Symmetric anti-persistent chain, $r=2\eta-1\in(0,1)$, $g=a^2=(1-2e)^2\in(0,1)$, 
 \[
 v_1=\frac{gr}{2(1-r)},\qquad \kappa=2v_1=\frac{gr}{1-r},\qquad G_0=\frac{gr}{1-r^2},\qquad G_1=rG_0 ,
 \]
-so $G_0+G_1=2v_1$ and $v_1-G_1=v_1\frac{1-r}{1+r}=\frac{gr}{2(1+r)}$. $\Delta_m$ is the cost of an evidence bar $m$ (adaptive risk $\le\alpha$) and $\Delta^{\mathrm s}$ the cost of restricting to stake-1 gates (first promotion only after $k\ge1$ released labels, all wins; any $k$, query rule and mixing). Both are for horizon $T$; limits are over $T$ with $B,r,g,\alpha$ fixed.
+so $G_0+G_1=2v_1$ and $v_1-G_1=v_1\frac{1-r}{1+r}=\frac{gr}{2(1+r)}$. $\Delta_m$ is the cost of an evidence bar $m$ (adaptive risk $\le\alpha$) and $\Delta^{\mathrm s}$ the cost of restricting to stake-1 gates (first promotion only after $k\ge1$ released labels, all wins; any $k$, query rule and mixing). Both are for horizon $T$; limits are over $T$ with $B,r,g,\alpha$ fixed. They exist: the best saving of each class (all strategies, an evidence bar, stake-1 gates) is at most $Bv_1$ and nondecreasing in $T$, because a strategy for $T$ rounds can be run for $T+1$ rounds and play the incumbent in the last one. So every $\liminf_T$ and $\limsup_T$ of $\mathrm{VOI}_{\mathrm{causal}}$, $\Delta_m$ and $\Delta^{\mathrm s}$ below is a limit.
 
 \begin{theorem}[Evidence bars, general budget]
 \label{thm:evidence2}
 \begin{enumerate}
 \item (Upper bound on any evidence bar.) For every $T$, $B\ge m\ge1$, $\alpha\in(0,1]$ and $r,g\in(0,1)$, a strategy with evidence bar $m$ and i.i.d.\ risk at most $\alpha$ saves at most $\alpha\max_{m\le n\le B}A_n$, where $A_1=(B-1)v_1+G_1$ and, for $n\ge2$, $A_n=(1+\kappa)^{n-2}\big[(1+\kappa)(B-n)v_1+G_1+\tfrac{\kappa r^2}{1-r^2}\big]$. Without the condition that the latest label is a win, replace $G_1$ by $G_0$ and $\tfrac{\kappa r^2}{1-r^2}$ by $\tfrac{\kappa r}{1-r^2}$.
-\item (Exact limit, $r=O(1/(gB))$.) If $\alpha\le1/2$ and either $B=1$ or
+\item (Exact limits.) If $B=1$ or
+\begin{equation}
+(B-2)\,v_1\le1+\frac{1-r}{2(1+r)}, \tag{E.9}
+\end{equation}
+then $\lim_T\mathrm{VOI}_{\mathrm{causal}}=\alpha Bv_1$ for every $\alpha\in(0,1]$. If $B=1$ or
 \begin{equation}
 (B-2)\,gr\,(1+r)\le1-3r^2, \tag{E.8}
 \end{equation}
-then $\lim_T\mathrm{VOI}_{\mathrm{causal}}=\alpha Bv_1$ and $\lim_T\Delta_1=\dfrac{\alpha gr}{2(1+r)}$. For $\alpha\in(0,1]$, $\liminf_T\Delta_1\ge\dfrac{\alpha gr}{2(1+r)}$.
+which implies \textup{(E.9)}, then $\lim_T\Delta_1\ge\dfrac{\alpha gr}{2(1+r)}$ for every $\alpha\in(0,1]$, with equality for $\alpha\le1/2$.
 \item (Higher bars.) Under \textup{(E.8)} with $B\ge2$ the sequence $A_1,\dots,A_B$ is nonincreasing, so $\liminf_T\Delta_m\ge\alpha(Bv_1-A_m)$ for every $m\le B$; this is nondecreasing in $m$, and at $m=B$ it equals $\alpha\big(Bv_1-(1+\kappa)^{B-2}[G_1+\tfrac{\kappa r^2}{1-r^2}]\big)$.
 \end{enumerate}
 \end{theorem}
 
-Condition (E.8) is $B\le2+(1-3r^2)/(gr(1+r))$: the dependence covered shrinks as $1/(gB)$, where part~2 of Theorem~\ref{thm:evidence} had $B^{-4}$.
+Condition (E.9) is $B\le2+\frac{(1-r)(3+r)}{gr(1+r)}$ and (E.8) is $B\le2+(1-3r^2)/(gr(1+r))$: the dependence covered shrinks as $1/(gB)$, where part~2 of Theorem~\ref{thm:evidence} had $B^{-4}$.
 
 \begin{theorem}[Fixed dependence, growing budget]
 \label{thm:evidence3}
 Fix $r,g\in(0,1)$, $\alpha\in(0,1)$, put $\lambda=gr^2$, $N_\alpha=4\log(2/\alpha)/\lambda^2$ and $\bar\pi=\min\{\tfrac12,\,2^{s-1}\alpha^{s}\}$ with $s=1-\log_2(1+ar^2)\in(0,1)$. For every $B$:
 \begin{enumerate}
 \item $\liminf_T\mathrm{VOI}_{\mathrm{causal}}\ge(B-N_\alpha)v_1$, and $\mathrm{VOI}_{\mathrm{causal}}\le Bv_1$ for every $T$.
-\item (Stake-1 gates.) $\liminf_T\Delta^{\mathrm s}\ge(1-\bar\pi)Bv_1-N_\alpha v_1-\tfrac{ar}{1-r^2}$. So the gap grows at least linearly in $B$, and the share of RB-DP's value of information lost is at least $1-\bar\pi-O(1/B)\ge\tfrac12-O(1/B)$.
-\item (Bars above the needed evidence.) $\liminf_T\Delta_m\ge(m-N_\alpha)v_1-\tfrac{ar}{1-r^2}$. In particular a test that queries all $B$ labels before it decides loses at least $(B-N_\alpha)v_1-\tfrac{ar}{1-r^2}$.
+\item (Stake-1 gates.) $\liminf_T\Delta^{\mathrm s}\ge(1-\bar\pi)Bv_1-N_\alpha v_1-\bar\pi\tfrac{ar}{1-r^2}$. So the gap grows at least linearly in $B$, and the share of RB-DP's value of information lost is at least $1-\bar\pi-O(1/B)\ge\tfrac12-O(1/B)$.
+\item (Bars above the needed evidence.) For $m\le B$, $\liminf_T\Delta_m\ge(m-N_\alpha)v_1-\tfrac{ar}{1-r^2}$. In particular a test that queries all $B$ labels before it decides loses at least $(B-N_\alpha)v_1-\tfrac{ar}{1-r^2}$.
 \item (Bars below it.) If $m\le\lceil\log(1/\alpha)/\log(1+\lambda)\rceil$ then $\limsup_T\Delta_m\le N_\alpha v_1$ for every $B$, so $\Delta_m/\mathrm{VOI}_{\mathrm{causal}}\to0$ as $B\to\infty$ (after $T$).
 \end{enumerate}
 With a query cost $0<c<v_1$ (and $k=0$) parts 1--3 hold with $v_1$ replaced by $v_1-c$, except that $N_\alpha v_1$ stays $N_\alpha v_1$.
@@ -51,17 +55,13 @@ D_nV(h)\le D_{n-1}\Big[\sum_{j\ge1}(a\rho^j(x_n+a))^++(1+ax_n)(B-n)v_1\Big].
 \]
 If $x_n+a\ge0$ the sum is $ar^2(x_n+a)/(1-r^2)\le G_1+\kappa r^2/(1-r^2)$ (and $=G_1$ if $n=1$). If $x_n+a<0$ it is $ar|x_n+a|/(1-r^2)\le r(\kappa-g)/(1-r^2)$, which is at most $G_1+\kappa r^2/(1-r^2)$ because $\kappa r(1-r)=gr^2\le gr(1+r)$. Also $(1+ax_n)\le1+\kappa$, and $D_{n-1}\le(1+\kappa)^{n-2}$ for $n\ge2$. This gives $A_n$; average over the seed. If the latest label may be a loss, the sum is also at most $ar(a+|x_n|)/(1-r^2)\le G_0+\kappa r/(1-r^2)$, with equality to $G_0$ when $n=1$. \hfill$\square$
 
-\paragraph{Proof of Theorem~\ref{thm:evidence2}(2), upper bound on RB-DP.} Suppose
-\begin{equation}
-(B-1)v_1\le1+\frac{1-r}{2(1+r)}. \tag{E.9}
-\end{equation}
-We show $\mathrm{VOI}_{\mathrm{causal}}\le\alpha Bv_1$ for every $T$ and $\alpha$. Let $F_t(x)=\sum_{j=0}^{T-t}(a\rho^jx)^+$. Claim: before promotion, at time $t$, spin mean $x$, $n$ labels left and risk budget $w$, the largest saving from $t$ on is at most $w[F_t(x)+nv_1]$. Backward induction on $t$. Promotion uses $w=1$ and saves at most $F_t(x)+nv_1$ (Step~3). No query: $w[F_{t+1}(\rho x)+nv_1]\le w[F_t(x)+nv_1]$. Query: by induction the saving is at most $\sum_s\frac{1+asx}2w_s[F_{t+1}(\rho\psi_s(x))+(n-1)v_1]$ with $w_{-}\le w$ and $w_-+w_+\le2w$. This is linear in $(w_-,w_+)$ with nonnegative coefficients, so its maximum over that set is at $(w,w)$ or $(0,2w)$. At $(w,w)$, (E.4) summed over $j$ gives at most $w[F_{t+1}(\rho x)+v_1+(n-1)v_1]$. At $(0,2w)$ the value is
+\paragraph{Proof of Theorem~\ref{thm:evidence2}(2), upper bound on RB-DP.} Suppose $B=1$ or \textup{(E.9)}. We show $\mathrm{VOI}_{\mathrm{causal}}\le\alpha Bv_1$ for every $T$ and $\alpha$. Let $F_t(x)=\sum_{j=0}^{T-t}(a\rho^jx)^+$. Claim: before promotion, at time $t$, spin mean $x$, $n$ labels left and risk budget $w$, the largest saving from $t$ on is at most $w[F_t(x)+nv_1]$. Backward induction on $t$. Promotion uses $w=1$ and saves at most $F_t(x)+nv_1$ (Step~3). No query: $w[F_{t+1}(\rho x)+nv_1]\le w[F_t(x)+nv_1]$. Query: by induction the saving is at most $\sum_s\frac{1+asx}2w_s[F_{t+1}(\rho\psi_s(x))+(n-1)v_1]$ with $w_{-}\le w$ and $w_-+w_+\le2w$. This is linear in $(w_-,w_+)$ with nonnegative coefficients, so its maximum over that set is at $(w,w)$ or $(0,2w)$. At $(w,w)$, (E.4) summed over $j$ gives at most $w[F_{t+1}(\rho x)+v_1+(n-1)v_1]$. At $(0,2w)$ the value is
 \[
 w\Big[\sum_{j=1}^{T-t}(a\rho^j(x+a))^++(1+ax)(n-1)v_1\Big]\le w\big[F_{t+1}(\rho x)+G_1+(1+ax)(n-1)v_1\big],
 \]
-using $(u+v)^+\le u^++v^+$. Since $F_t(x)=(ax)^++F_{t+1}(\rho x)$, it is at most $w[F_t(x)+nv_1]$ as soon as $ax(n-1)v_1\le(ax)^++v_1-G_1$. For $x\le0$ this holds. For $x>0$ some label has been released (before any label $x=0$), so $n\le B-1$ and $ax\le\kappa=2v_1$, and the condition $ax[(n-1)v_1-1]\le v_1\frac{1-r}{1+r}$ follows from (E.9). Mixing over private coins is linear in $w$. At the root $F_1(0)=0$.
+using $(u+v)^+\le u^++v^+$. Since $F_t(x)=(ax)^++F_{t+1}(\rho x)$, it is at most $w[F_t(x)+nv_1]$ as soon as $ax(n-1)v_1\le(ax)^++v_1-G_1$. For $x\le0$ this holds. For $x>0$ some label has been released (before any label $x=0$), so $n\le B-1$ and $ax\le\kappa=2v_1$, and the condition $ax[(n-1)v_1-1]\le v_1\frac{1-r}{1+r}$ follows from (E.9), since $n-1\le B-2$. If $B=1$, no label is left at $x>0$ and there is no query. Mixing over private coins is linear in $w$. At the root $F_1(0)=0$.
 
-(E.8) implies (E.9): for $B=1$ it is trivial, and for $B\ge2$, $(B-1)v_1=(B-2)v_1+v_1\le\frac{1-3r^2}{2(1-r^2)}+\frac{r}{2(1-r)}=\frac{1+2r}{2(1+r)}<1$, where (E.8) was divided by $2(1-r^2)$ and $g<1$ was used.
+(E.8) implies (E.9): dividing (E.8) by $2(1-r^2)$ gives $(B-2)v_1\le\frac{1-3r^2}{2(1-r^2)}<1$.
 
 \emph{Lower bound on RB-DP.} Let $L$ be such that $r^L\le1-r$. Promote at time $1$ with probability $\alpha$, then query at $u_i=1+(i-1)L$ and play the sign of the posterior gain. The spin mean before the $i$th query satisfies $|x_i|\le r^L\xi_{i-1}\le a$, so by (E.4) the $i$th query adds at least $v_1(1-r^{T-u_i})(1-\E|x_i|/a)$, and $\E|x_{i+1}|=r^La$. Hence
 \begin{equation}
@@ -69,13 +69,13 @@ using $(u+v)^+\le u^++v^+$. Since $F_t(x)=(ax)^++F_{t+1}(\rho x)$, it is at most
 \end{equation}
 With $T\to\infty$, then $L\to\infty$, the limit $\alpha Bv_1$ follows; the lower bound needs no condition on $r$ beyond $r<1$.
 
-\emph{The gate.} (E.8) gives $A_2\le A_1$: this is $\kappa(B-2)v_1+\frac{\kappa r^2}{1-r^2}\le v_1$, and with $\kappa=2v_1$ it reads $2(B-2)v_1\le1-\frac{2r^2}{1-r^2}$, which is (E.8) divided by $1-r^2$. For $n\ge2$ write $A_n=(1+\kappa)^{n-1}v_1(B-n+h)$ with $h=\frac{2r/(1-r^2)}{1+\kappa}$ (since $G_1/v_1=\frac{2r}{1+r}$ and $\frac{\kappa r^2}{(1-r^2)v_1}=\frac{2r^2}{1-r^2}$). Then $A_{n+1}\le A_n$ iff $\kappa(B-n-1+h)\le1$. It suffices that $\kappa(B-2)+\kappa h\le1$, and by (E.8) $\kappa(B-2)\le1-\frac{2r^2}{1-r^2}$, while $\kappa h=\frac{2r}{1-r^2}\cdot\frac{\kappa}{1+\kappa}\le\frac{2r^2}{1-r^2}$ because $\kappa\le\frac r{1-r}$. So $\max_{n\ge1}A_n=A_1$ and, with (E.10), $\liminf_T\Delta_1\ge\alpha(Bv_1-A_1)=\alpha(v_1-G_1)=\frac{\alpha gr}{2(1+r)}$ for every $\alpha$. For $\alpha\le1/2$, the stake-1 gate ``query at $1$; after a win promote at $3$ and query the remaining $B-1$ labels $L$ apart, following the sign of the gain'', run with probability $2\alpha$, has adaptive risk $\alpha$ and saves $\alpha A_1$ in the limit. With $\mathrm{VOI}_{\mathrm{causal}}\le\alpha Bv_1$ this gives the equality. \hfill$\square$
+\emph{The gate.} (E.8) gives $A_2\le A_1$: this is $\kappa(B-2)v_1+\frac{\kappa r^2}{1-r^2}\le v_1$, and with $\kappa=2v_1$ it reads $2(B-2)v_1\le1-\frac{2r^2}{1-r^2}$, which is (E.8) divided by $1-r^2$. For $n\ge2$ write $A_n=(1+\kappa)^{n-1}v_1(B-n+h)$ with $h=\frac{2r/(1-r^2)}{1+\kappa}$ (since $G_1/v_1=\frac{2r}{1+r}$ and $\frac{\kappa r^2}{(1-r^2)v_1}=\frac{2r^2}{1-r^2}$). Then $A_{n+1}\le A_n$ iff $\kappa(B-n-1+h)\le1$. It suffices that $\kappa(B-2)+\kappa h\le1$, and by (E.8) $\kappa(B-2)\le1-\frac{2r^2}{1-r^2}$, while $\kappa h=\frac{2r}{1-r^2}\cdot\frac{\kappa}{1+\kappa}\le\frac{2r^2}{1-r^2}$ because $\kappa\le\frac r{1-r}$. So $\max_{n\ge1}A_n=A_1$ and, with (E.10), $\liminf_T\Delta_1\ge\alpha(Bv_1-A_1)=\alpha(v_1-G_1)=\frac{\alpha gr}{2(1+r)}$ for every $\alpha$. For $\alpha\le1/2$, the stake-1 gate ``query at $1$; after a win promote at $3$ and query the remaining $B-1$ labels at $1+L,1+2L,\dots$, following the sign of the gain'', run with probability $2\alpha$, has adaptive risk $\alpha$ and saves $\alpha A_1$ in the limit. With $\mathrm{VOI}_{\mathrm{causal}}\le\alpha Bv_1$ this gives the equality. \hfill$\square$
 
 \paragraph{Proof of Theorem~\ref{thm:evidence2}(3).} The proof above shows $A_1\ge A_2\ge\dots\ge A_B$, so the maximum in part~1 is $A_m$; subtract from (E.10). \hfill$\square$
 
-\paragraph{Proof of Theorem~\ref{thm:evidence3}(1).} The upper bound is Step~3 at the root: any strategy saves at most $Bv_1$. For the lower bound run the following betting gate. Wealth starts at $M=\alpha$. Use labels in pairs, with a gap of $L$ rounds ($L$ even) before each pair. In a pair the first label is not bet on. After a win, query the second label two rounds later; after a loss, one round later. Bet a fraction $\lambda=gr^2$ on the second label: multiply $M$ by $1+\lambda$ after a win and by $1-\lambda$ after a loss. Stop when $M\ge1$ and promote at the first later round with nonnegative posterior gain; after promotion, query the remaining labels $L$ apart. If fewer than two labels are left, never promote.
+\paragraph{Proof of Theorem~\ref{thm:evidence3}(1).} The upper bound is Step~3 at the root: any strategy saves at most $Bv_1$. For the lower bound run the following betting gate. Wealth starts at $M=\alpha$. Use labels in pairs, with a gap of $L$ rounds ($L$ even) before each pair. In a pair the first label is not bet on. After a win, query the second label two rounds later; after a loss, one round later. Bet a fraction $\lambda=gr^2$ on the second label: multiply $M$ by $1+\lambda$ after a win and by $1-\lambda$ after a loss. Stop when $M\ge1$ and promote at the first later round with nonnegative posterior gain; after promotion, query the remaining labels $L$ apart, the first of them $L$ rounds after the last released label. If $M<1$ and fewer than two labels are left, stop querying and never promote.
 \emph{Risk.} Under any adaptive null the winning probability of a bet label is at most $1/2$, so $M$ is a nonnegative supermartingale and Ville's inequality bounds the probability of ever reaching $1$ by $\alpha$.
-\emph{Gain.} As $L\to\infty$ (with $T\ge(B+1)(L+3)$) the pairs become independent: given the first label $y$ of a pair the spin mean at the second query tends to $a\rho^2=ar^2$ if $y=1$ and to $-a\rho=ar$ if $y=0$, so the bet label wins with conditional probability at least $(1+gr^2)/2=(1+\lambda)/2$, up to $O(r^L)$. The expected log growth per pair is at least
+\emph{Gain.} As $L\to\infty$ (with $T\ge(B+1)(L+3)$) the pairs become independent: given the first label $y$ of a pair the spin mean at the second query tends to $a\rho^2=ar^2$ if $y=1$ and to $-a\rho=ar$ if $y=0$, so the bet label wins with conditional probability at least $(1+gr^2)/2=(1+\lambda)/2$, up to $O(r^L)$. Since $B$ is fixed, the law of the at most $B/2$ pairs converges to that of independent pairs, so $N$ below is computed under the limit law. The expected log growth per pair is at least
 \[
 \tfrac{1+\lambda}2\log(1+\lambda)+\tfrac{1-\lambda}2\log(1-\lambda)\ge\lambda^2/2 ,
 \]
@@ -90,10 +90,10 @@ If $p_i\ge0$, then $x_{i+1}>0$ only for even $\delta_i$, so $f_{i+1}\le1+ar^2$. 
 \[
 f_if_{i+1}=f_i+ax_{i+1}f_i\le1-a|x_i|+ar(|x_i|-a)<1 .
 \]
-Consider a maximal run $p_i,\dots,p_j<0$. The factors $f_i,\dots,f_{j-1}$ are below one and $f_jf_{j+1}<1$, so the run and its successor contribute a product below one. Every other factor is at most $1+ar^2$, and $f_1=1$. This is (E.11), so the leaf probability is at most $p_k^\star:=2^{-k}(1+ar^2)^{k-1}\le\tfrac12$.
+Consider a maximal run $p_i,\dots,p_j<0$ among the indices up to $k-1$, so that its successor exists; $p_1=a>0$. The factors $f_i,\dots,f_{j-1}$ are below one and $f_jf_{j+1}<1$, so the run and its successor contribute a product below one. Every other factor is at most $1+ar^2$, and $f_1=1$. This is (E.11), so the leaf probability is at most $p_k^\star:=2^{-k}(1+ar^2)^{k-1}\le\tfrac12$.
 
 A mixture over plans with weights $\mu$ and risk $\sum\mu_i2^{-k_i}\le\alpha$ promotes under the alternative with probability at most $\sum_i\mu_ip^\star_{k_i}\le\tfrac12$. Since $(1+ar^2)/2=2^{-s}$, $p^\star_k=2^{s-1}(2^{-k})^s$, and by concavity of $x\mapsto x^s$ (with the remaining weight at $x=0$) $\sum_i\mu_ip^\star_{k_i}\le2^{s-1}\alpha^s$. At a leaf $V(h)\le\sum_{j\ge1}(a\rho^jx_h)^++(B-k)v_1\le\tfrac{ar}{1-r^2}+Bv_1$. So the saving is at most $\bar\pi(Bv_1+\tfrac{ar}{1-r^2})$, and part~1 gives the claim. The share follows from $\mathrm{VOI}_{\mathrm{causal}}\le Bv_1$. \hfill$\square$
 
-\paragraph{Proof of Theorem~\ref{thm:evidence3}(3), (4).} (3) At any leaf of a strategy with evidence bar $m$, $V(h)\le\tfrac{ar}{1-r^2}+(B-m)v_1$, and the total alternative probability of the leaves is at most one. Subtract from part~1. A test that queries all $B$ labels first has $m=B$, whatever its latest label. (4) The betting gate of part~1 first reaches $M\ge1$ on a bet win, the latest released label, and multiplies wealth by at most $1+\lambda$ per pair, so it has used at least $\lceil\log(1/\alpha)/\log(1+\lambda)\rceil$ labels: it has evidence bar $m$. It promotes before any further query. Hence $\Delta_m\le\mathrm{VOI}_{\mathrm{causal}}-(B-N_\alpha)v_1+o(1)\le N_\alpha v_1+o(1)$. Divide by part~1's lower bound. \hfill$\square$
+\paragraph{Proof of Theorem~\ref{thm:evidence3}(3), (4).} (3) At any leaf of a strategy with evidence bar $m$, $V(h)\le\tfrac{ar}{1-r^2}+(B-m)v_1$, and the total alternative probability of the leaves is at most one. Subtract from part~1. The leaf bound does not use the latest label, so it also covers a test that queries all $B$ labels before it decides, with $B$ in place of $m$. (4) The betting gate of part~1 first reaches $M\ge1$ on a bet win, the latest released label, and multiplies wealth by at most $1+\lambda$ per pair, so it has used at least $\lceil\log(1/\alpha)/\log(1+\lambda)\rceil$ labels: it has evidence bar $m$. It promotes before any further query. Hence $\Delta_m\le\mathrm{VOI}_{\mathrm{causal}}-(B-N_\alpha)v_1+o(1)\le N_\alpha v_1+o(1)$. Divide by part~1's lower bound. \hfill$\square$
 
 \paragraph{Query costs.} With $0<c<v_1$ and $k=0$, Step~3's induction subtracts $c$ per query, so $W\le F+b(v_1-c)$ and $V(h)\le\tfrac{ar}{1-r^2}+(B-n)(v_1-c)$; a pre-promotion query costs $c$ and can only lower the gate's saving. The betting gate pays $c$ for each of its at most $2N$ pre-promotion labels and gains $v_1-c$ per later label, so it saves at least $(B-2N)(v_1-c)-2Nc=B(v_1-c)-2Nv_1$, also on $\{2N>B\}$, where it pays at most $Bc$ and $B(v_1-c)-2Nv_1\le-Bc$. Taking expectations gives $B(v_1-c)-N_\alpha v_1$. \hfill$\square$
