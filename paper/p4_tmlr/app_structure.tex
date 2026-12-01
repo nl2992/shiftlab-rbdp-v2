@@ -193,6 +193,54 @@ For $m=0$ the spin mean is zero and $V(h)/(gr)\le B/(2(1-r))\le B/2+Br$.
 
 \paragraph{Proof of Theorem~\ref{thm:premium}(4).} The witness remainder and the certificate remainder are each below $(B+1)/(16(B+2))$ under $r<r_0(B)$, and $I_B-C_B=(B+1)/(2(B+2))$. Hence $\Gamma\ge\alpha gr\,\frac{3(B+1)}{8(B+2)}$. Also $I_B+H_Br<B+1$, and dividing by (E.6) gives $\rhoG(T)\ge3/(8(B+2))$ for every $T\ge3B$. Since $H_B\le11B^3$ and $B+2\le3B$, $r_0(B)\ge1/(528B^4)$: for $0<r<1/1056$ every $B\le\lfloor(1056r)^{-1/4}\rfloor$ is covered. \hfill$\square$
 
+\paragraph{A sharper leaf envelope.} For $J=\{j_1<\dots<j_k\}\subseteq[m]$ put $p(J)=\sum_{l\le\lfloor k/2\rfloor}(j_{2l}-j_{2l-1})$ and
+\[
+\delta_m=\sum_{|J|\ \mathrm{even},\,|J|\ge2}g^{|J|/2}r^{p(J)},\qquad
+\epsilon_m=\sum_{|J|\ \mathrm{odd},\,J\ne\{m\}}\frac{g^{(|J|+1)/2}\,r^{p(J)+m-\max J+1}}{1-r}.
+\]
+
+\begin{lemma}[Leaf envelope]
+\label{lem:leaf}
+Let $r,g\in(0,1)$ and let $h$ be a first-promotion leaf with $m$ labels, latest label $y$ and $z$ zeros among them, at arbitrary query times and any horizon $T$. If $m\ge1$, then $|D_m-1|\le\delta_m$ and $D_mV(h)\le G_y+\epsilon_m+(1+\delta_m)(B-m)v_1$; if $m=0$, $V(h)\le Bv_1$. Hence, with $z\ge1$ if $y=0$ and $z\ge0$ if $y=1$,
+\[
+\frac{\PP_A(h)}{Q(h)}V(h)\ \le\ \frac{B+1}{B+1-m+2\cdot\one\{y=0\}}\Big[G_y+\epsilon_m+(1+\delta_m)(B-m)v_1\Big].
+\]
+Divided by $gr$, each bound is increasing in $r$ and in $g$.
+\end{lemma}
+
+\begin{proof}
+\emph{Arbitrary gaps.} Query times satisfy $u_{j}-u_{i}\ge j-i$ for $j>i$, and $n-u_{j}\ge(n-u_m)+(m-j)$ for $n>u_m$. As $0<r<1$, replacing each time difference by its smallest value only increases $r^{(\cdot)}$. In (E.2) this bounds the term of $J$ by $g^{|J|/2}r^{p(J)}$, so $|D_m-1|\le\delta_m$.
+\emph{Tail of the gains.} In (E.3) the term of $J=\{m\}$ is $gs_m\rho^{n-u_m}$, whose positive part summed over $n>u_m$ is at most $G_y$ (Step 2). The term of any other odd $J$ is at most $g^{(|J|+1)/2}r^{p(J)+(m-\max J)+(n-u_m)}$ in absolute value; summing $n-u_m=1,2,\dots$ gives its part of $\epsilon_m$. So $D_m\sum_{n>u_m}w_n^+\le G_y+\epsilon_m$, and a finite horizon only drops terms. By Step~3, $V(h)\le\sum_{n>u_m}w_n^++(B-m)v_1$, and $D_m\le1+\delta_m$. For $m=0$ the prior spin mean is zero, so $V(h)\le Bv_1$.
+\emph{Likelihood ratio.} By Step 5, $\PP_A(h)/Q(h)=(B+1)D_m/(B+1-m+2z)$, which is largest at the smallest $z$ allowed by $y$.
+\emph{Monotonicity.} $G_0/(gr)=1/(1-r^2)$, $G_1/(gr)=r/(1-r^2)$ and $v_1/(gr)=1/(2(1-r))$, and $\delta_m$ and $\epsilon_m/(gr)$ are sums of products of nonnegative powers of $r$ and $g$, with a factor $1/(1-r)$ in $\epsilon_m$ (the exponent of $r$ in $\epsilon_m$ is at least one). All have power series in $r$ and $g$ with nonnegative coefficients, so they, their sums and their products increase.
+\end{proof}
+
+\begin{table}[!htbp]
+\centering
+\caption{Leaf bounds of Lemma~\ref{lem:leaf} divided by $gr$, at the corner $r=1/100$, $g=1/2$, which dominates the open rectangle $r<1/100$, $g<1/2$. Rows: number $m$ of released labels and latest label $y$. Each column's largest entry is in bold. Four-decimal values; the comparison is exact rational arithmetic.}
+\label{tab:leafcert}
+\small
+\begin{tabular}{cccccc}
+\toprule
+$m$ & $y$ & $B=3$ & $B=4$ & $B=5$ & $B=6$\\
+\midrule
+0 & -- & 1.5152 & 2.0202 & 2.5253 & 3.0303\\
+1 & 0 & \textbf{1.6082} & \textbf{2.0960} & \textbf{2.5888} & \textbf{3.0847}\\
+1 & 1 & 1.3601 & 1.9064 & 2.4362 & 2.9578\\
+2 & 0 & 1.5178 & 2.0254 & 2.5329 & 3.0405\\
+2 & 1 & 1.0554 & 1.7254 & 2.3142 & 2.8706\\
+3 & 0 & 1.3538 & 1.9068 & 2.4427 & 2.9700\\
+3 & 1 & 0.1010 & 1.3384 & 2.0910 & 2.7224\\
+4 & 0 & -- & 1.7008 & 2.2998 & 2.8642\\
+4 & 1 & -- & 0.1520 & 1.6293 & 2.4635\\
+5 & 0 & -- & -- & 2.0514 & 2.6967\\
+5 & 1 & -- & -- & 0.2135 & 1.9280\\
+6 & 0 & -- & -- & -- & 2.4054\\
+6 & 1 & -- & -- & -- & 0.2855\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \paragraph{Proof of Theorem~\ref{thm:premium}(3).} On the rectangle $r\in(1/200,1/100)$, $g\in(2/5,1/2)$:
 \begin{itemize}
 \item $B=1$: part 1 gives $\rhoG\ge(1-r)/2>99/200$.
@@ -201,10 +249,14 @@ For $m=0$ the spin mean is zero and $V(h)/(gr)\le B/(2(1-r))\le B/2+Br$.
 \rhoG\ \ge\ \Big[\tfrac1{4(1+r)}-\tfrac{r^2/2+r^{T-3}}{1-r}\Big]\Big/\tfrac{3+r}{2(1-r^2)},
 \]
 whose numerator decreases and denominator increases in $r$, and which increases in $T$; at $r=1/100$, $T=20$ it exceeds $0.16$.
-\item $B=3,\dots,6$: Steps 1--6 with the remainders kept term by term instead of bounded by $P_B$ and $\delta_B$. For $B=3$ the remainder after the latest singleton is $g[s_1\rho^{n-u_1}+s_2\rho^{n-u_2}]+g^2s_1s_2s_3\rho^{u_2-u_1+n-u_3}$, giving $E=[G_0g(2r+r^2)+g(r^2+r^3)/(1-r)+g^2r^2/(1-r)]/(1-g(2r+r^2))$ in place of $H_Br$; $B=4,5,6$ retain the triple, quintuple and six-spin terms in the same way. The leaf maxima of (E.5)--(E.6) are then evaluated by exact rational enumeration of all histories at the closed corner $(r,g)=(1/100,1/2)$, which is valid on the open rectangle because every normalised envelope term increases in $r$ and $g$. The resulting coefficients are, for $B=3,4,5,6$: causal $5360/3333$, $62875/29997$, $60400/23331$, $41125/13332$; i.i.d.\ $6700/3333$, $25150/9999$, $30200/9999$, $11750/3333$. The witnesses of Step 6 give $\zeta_T/(gr)>1.99,\,2.49,\,2.99,\,3.49$ for $T\ge16$ ($T\ge20$ for $B=6$). Hence $\rhoG\ge19/101$, $13/84$, $40/303$, $13/118$.
+\item $B=3,\dots,6$: by Lemma~\ref{lem:leaf}, every leaf of Step 5 is bounded by the numbers in Table~\ref{tab:leafcert}, evaluated exactly at the corner $(r,g)=(1/100,1/2)$. The largest is at $m=1$, $y=0$:
+\[
+\mathrm{VOI}_{\mathrm{causal}}\le\alpha gr\,\tfrac{B+1}{B+2}\Big[\tfrac1{1-r^2}+\tfrac{B-1}{2(1-r)}\Big]\Big|_{r=1/100},
+\]
+which is $\alpha gr$ times $5360/3333$, $62875/29997$, $60400/23331$ and $41125/13332$ for $B=3,4,5,6$. Step 6 gives $\mathrm{VOI}_{\mathrm{IID}}\ge\alpha\zeta_T$ with $\zeta_T/(gr)>1.99,\,2.49,\,2.99,\,3.49$ for $T\ge3B$. Since $\rhoG=1-\mathrm{VOI}_{\mathrm{causal}}/\mathrm{VOI}_{\mathrm{IID}}$, $\rhoG>19/101$, $13/84$, $40/303$, $13/118$ for every $T\ge20$.
 \end{itemize}
 The minimum over $B\le6$ exceeds $0.10$ for every $T\ge20$. \hfill$\square$
 
-The enumeration for part 3 is computer-assisted in exact rational arithmetic. The supplement contains the scripts and their outputs; rerunning them reproduces the eight coefficients above exactly. Parts 1, 2 and 3 were also checked numerically against certified exact values (Section~\ref{sec:e3}).
+The entries of Table~\ref{tab:leafcert} were evaluated in exact rational arithmetic; the supplement contains the script and its output, which reproduce the four coefficients above exactly. Parts 1, 2 and 3 were also checked numerically against certified exact values (Section~\ref{sec:e3}).
 
 \input{app_evidence}
