@@ -4,7 +4,7 @@
 \subsection{What waiting for evidence costs}
 \label{app:evidence}
 
-Under the adaptive null a learner may switch after an incumbent win, as long as it does so no more often than after a challenger win (Corollary~\ref{cor:oneconstraint}). A test that switches as soon as its wealth first reaches a threshold above its start cannot: it switches only after the challenger has won. We bound what that costs on the symmetric anti-persistent chain, with $d=1$, $c=k=0$ and $q=1/2$.
+Under the adaptive null a learner may switch after an incumbent win: the branch budgets after a query need only satisfy $\max\{w_0,(w_0+w_1)/2\}\le w'$ (Corollary~\ref{cor:oneconstraint}, $q=1/2$). A test that switches as soon as its wealth first reaches a threshold above its start cannot: it switches only after the challenger has won. We bound what that costs on the symmetric anti-persistent chain, with $d=1$, $c=k=0$ and $q=1/2$.
 
 \begin{definition}[Evidence bar]
 A strategy has \emph{evidence bar} $m\ge1$ if, on every path, its first promotion comes after at least $m$ released labels, the latest of which is a challenger win. Let $\Delta_m$ be the smallest cost of a strategy with evidence bar $m$ and adaptive risk at most $\alpha$, minus $\Vc$.
@@ -14,7 +14,7 @@ The query rule, the randomisation and everything after the first promotion are u
 
 \begin{theorem}[Cost of an evidence bar]
 \label{thm:evidence}
-Let the chain be symmetric and anti-persistent, $r=2\eta-1\in(0,1)$, $g=(1-2e)^2\in(0,1)$, $d=1$, $c=k=0$.
+Let the chain be symmetric, anti-persistent and started from its stationary law (prior $1/2$), $r=2\eta-1\in(0,1)$, $g=(1-2e)^2\in(0,1)$, $d=1$, $c=k=0$.
 \begin{enumerate}
 \item ($B\in\{1,2\}$, $\alpha\le1/2$, every such chain.)
 \[
