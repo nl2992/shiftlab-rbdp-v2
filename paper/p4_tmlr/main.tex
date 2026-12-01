@@ -212,7 +212,7 @@ Algorithm~\ref{alg:rbdp} (Appendix~\ref{app:extra}) uses a belief grid of $G$ po
 \label{cor:sandwich}
 The programme has $T(B+1)G(N+1)$ states, and each backward step costs $O(N\log N)$ per belief row. Since $W$ is concave in $\beta$ and the Bellman operator is monotone, belief interpolation gives $L\le V^\star_X$; the extracted policy, run on exact beliefs and evaluated exactly, has cost $U\ge V^\star_X$ if its risk is at most $\alpha$. The only slack is from belief interpolation.
 \end{corollary}
-In the theorems' region (Section~\ref{sec:premium}), $L=U$ to twelve digits. The results extend to evidence rules on promotion (Theorem~\ref{thm:evlattice}).
+In the theorems' region (Section~\ref{sec:premium}), $L=U$ to twelve digits. The reduction, lattice and sandwich extend to evidence rules (Theorem~\ref{thm:evlattice}).
 
 %=====================================================================
 \section{What the premium looks like}
@@ -360,7 +360,7 @@ Best fit-selected & 53.667 & $-0.587$ & [$-1.195$, $-0.098$]\\
 
 \paragraph{Held-out labels.} Realised cost also depends on how well the fitted chain describes new labels, so it is measured. At $T=128$, $B=6$ and $\alpha=0.1$, RB-DP's mean realised cost is 53.080 over the 2{,}090 held-out windows of the 98 datasets with a full window. The best fit-selected comparator costs 53.667, a reduction of 1.09\%; the paired difference is $-0.587$, with interval $[-1.195,-0.098]$ (Table~\ref{tab:main_contemporary}). At $\alpha=0.05$ it is $-0.391$ $[-0.729,-0.077]$. RB-DP's mean is the lowest of all 44 policies at $T=32$, and it is lower than the comparator's in most comparisons at $T\in\{64,128\}$. Over the eight longer-horizon configurations it is significantly cheaper than HZ in all eight, than CR and SMT in five each, and than WSR in three. Further horizons, label budgets and implementation details are in Appendix~\ref{app:sota} (Figure~\ref{fig:gap}).
 % Source of the next three sentences: docs/paper4_continuation/rbdp/results/evidence_ablation/summary.json (tables in app:evablation).
-No label precedes 6.6\% to 9.1\% of RB-DP's held-out promotions. Requiring one or two labels or a win keeps at least 99.98\% of its fitted VOI and changes held-out cost by at most 0.06\% (Appendix~\ref{app:evablation}). With a label required of every method, the gap to the best fit-selected one at $T=128$, $B=6$, $\alpha=0.1$ is $-0.570$ $[-1.190,-0.079]$.
+RB-DP can promote before any label, and 6.6\% to 9.1\% of its held-out promotions do. Requiring one or two labels or a win keeps at least 99.98\% of its fitted VOI and changes held-out cost by at most 0.06\% (Appendix~\ref{app:evablation}). With a label required of every method, the gap to the best fit-selected one at $T=128$, $B=6$, $\alpha=0.1$ is $-0.570$ $[-1.190,-0.079]$.
 
 
 %=====================================================================
