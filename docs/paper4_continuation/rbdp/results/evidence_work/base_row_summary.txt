@@ -1,0 +1,9 @@
+datasets 100 windows 9525 | stored rows reproduced: 0.0 0.0
+dense single draw 13.7991 averaged 13.8037 draw - averaged -0.0046 [-0.0397, +0.0300]
+sparse single draw 13.8162 averaged 13.8043 draw - averaged +0.0118 [-0.0190, +0.0438]
+sparse - dense, seed +0.0171 [-0.0078, +0.0447] | windows differing 891 | max 27.009999999999998 | datasets differing 73
+   largest: [(np.float64(54.0), 'screen100/elec_MT_010', 207), (np.float64(39.03), 'screen100/tetouan_z1', 47), (np.float64(33.86), 'screen100/elec_MT_005', 145), (np.float64(31.93), 'screen100/elec_MT_029', 64), (np.float64(29.92), 'sprint_fresh/appliances', 81)]
+sparse - dense, mean +0.0006 [-0.0018, +0.0032] | windows differing 274 | max 6.2834999999999965 | datasets differing 8
+   largest: [(np.float64(6.32), 'screen100/elec_MT_041', 19), (np.float64(-5.6), 'screen100/FOREX_euraud-hour-Close', 145), (np.float64(-5.54), 'screen100/tetouan_z2', 97), (np.float64(4.62), 'screen100/elec_MT_030', 57), (np.float64(3.0), 'screen100/air_Wanliu', 55)]
+datasets whose averaged costs differ: exact-cost gap max 5.329070518200751e-15 | over all 8.526512829121202e-13 | risk gap max 2.7755575615628914e-17
+datasets where the dense policy randomises on some window: 90
