@@ -66,9 +66,17 @@ Early reading from that 11:25 summary ((128,6,.05) then had 66 of 98 datasets), 
   * Coverage: 573 cells save something, the cap binds in 186 adaptive cells, the rule in 245, both in 86. Planted solver errors are
     caught on 15, 17 and 25 of 48 cells (state, rule, cap); the unaltered solver on 0.
   * Not covered: T > 6, B > 3, the solver at q other than 1/2 (it does not exist there), delay above 1.
-- [ ] **3.2c Numerical edges.** Rounded belief keys (12 digits) and the 1e-12 e-process tolerance.
+- [x] **3.2c Numerical edges.** Rounded belief keys (12 digits) and the 1e-12 e-process tolerance.
   * Success: 14-digit or exact keys and an exact integer e-process test change no decision on the test cells, or the
     change is fixed.
+  * DONE 2026-11-30 (`evidence_work/edges.py`, `edges_summary.txt`): 422 cells, 19,303 decision nodes. 12-digit keys differ from
+    exact keys at 4 nodes (14-digit at 2), all of them wait-or-query with zero risk budget left and c = 0, where both actions cost the same
+    (exact ties, node costs within 1.5e-13). Cost of the policy within 1.1e-13, exact-fraction risk never above budget, hull
+    tolerance moves L by at most 8.9e-16. E-process test equals exact arithmetic on 549,120 pairs; its slack is needed (29 errors without).
+  * Not "no decision changed" literally: a tie-break is not stable. Merging of distinct beliefs occurred in 16 cells only, and the planted
+    3-digit key changed decisions in 33 cells, so the test is sensitive but the 12-digit key is rarely exercised. No code changed.
+  * NOT IN THE PAPER (author's choice, 2026-12-01): kept here as available support; do not add it to main.tex unless asked.
+  * One input of my generator was invalid and stopped the first run at 261 cells; fixed by clipping that draw and resumed.
 - [ ] **3.3 Cost of the automaton.** Time, memory, |Z| and L-U for U, E1, W1, M2, LW, G and one 8-state automaton.
   * Success: a table; useful rules (E1, W1, M2, LW) within about 3x of unrestricted. Otherwise report the measured factor.
 
