@@ -1,0 +1,88 @@
+% Appendix: RB-DP with a finite-state evidence rule (added 2026-12-01). Input by main.tex after app_structure.
+% Proof: docs/paper4_continuation/rbdp/drafts/app_evidence_lattice.tex. Numbers: results/evidence_ablation/summary.json (summarize.py),
+% results/evidence_work/stress_summary.txt. Tables written from summary.json.
+\section{RB-DP with an evidence requirement}
+\label{app:evlattice}
+
+\subsection{Exactness}
+
+An operator may want promotions to rest on observed evidence as well as on the risk budget: at least one label, say, or at least one challenger win. An \emph{evidence automaton} is a finite set $Z$ with a start state $z_0$, a transition $\delta(z,y)$ read at every released label and an admissible set $A\subseteq Z\times\{0,\dots,B\}$. With $d=1$ every queried label is released before the next decision, so at a pre-promotion history with $n$ labels left, $B-n$ labels have been released and the state $z(h)$ is a function of them. A strategy is \emph{admissible} if it never promotes first at a history with $(z(h),B-n(h))\notin A$. The label count, the number of wins, the latest label and a fixed-bet e-process are automata of this kind. Let $W_X(t,\beta,n,w,z)$ be the infimum of expected alternative cost over admissible continuations with worst-case risk-to-go at most $w$, started unpromoted in $(t,\beta,n,z)$, and $V^\star_{X,A}$ the value of the constrained problem.
+
+\begin{theorem}[Exactness under evidence constraints]
+\label{thm:evlattice}
+Let $X\in\{\mathrm{causal},\mathrm{IID}\}$ and assume the conditions of Lemma~\ref{lem:risk} ($d=1$, fresh private coins). (a) $V^\star_{X,A}=W_X(1,\beta_1,B,\alpha,z_0)$, $W_X(T+1,\cdot)=0$, and $W_X(t,\beta,n,\cdot,z)$ is the lower convex hull on $[0,1]$ of $f(w')=\min\{C_N(w'),C_Q(w')\}$ for $w'<1$ and $f(1)=\min\{C_N(1),C_Q(1),P_A\}$, with $P_A=P(t,n,\beta)$ if $(z,B-n)\in A$ and $P_A=+\infty$ otherwise, $C_N$ built from $W_X(t+1,\beta',n,\cdot,z)$ and $C_Q$ from $W_X(t+1,\beta_y,n-1,\cdot,\delta(z,y))$ as in Theorem~\ref{thm:reduction}. (b) $W_X$ is nonincreasing and convex in $w$ and concave in $\beta$. (c) For rational $q=a/b$, $W_X(t,\beta,n,\cdot,z)$ is piecewise linear with all breakpoints in $L_n$ of Theorem~\ref{thm:lattice}, and in fact in $L_{\min(n,T-t)}$, for every $z$ and $t\le T$. (d) For $q=a/b$ and budgets restricted to a grid $\{j/N\}$ with $b^B\mid N$, the certified sandwich of Corollary~\ref{cor:sandwich} holds, with at most $T(B+1)G(N+1)|Z|$ states (only the $z$ reachable after exactly $B-n\le t-1$ labels are needed).
+\end{theorem}
+
+\begin{proof}
+\emph{Risk recursion.} Admissibility restricts $\pi(h)$ to be zero at some histories. It does not restrict the null, so Lemma~\ref{lem:risk} holds for every admissible strategy.
+
+\emph{State.} For a fixed continuation strategy the alternative cost depends on $h$ only through $(t,\beta,n)$ and its risk-to-go on none of $\beta,z$. The set of admissible continuations from $h$ depends on $h$ only through $(t,n,z(h))$, because the state after any further labels is obtained from $z(h)$ by $\delta$ and the released count from $n$. So $W_X$ is well defined and $V^\star_{X,A}=W_X(1,\beta_1,B,\alpha,z_0)$. Kuhn's theorem applies as before: admissibility is a condition on the support of promotions at public histories, and the equivalent behavioural strategy has the same support if it sets $\pi=0$ at histories the mixed strategy does not reach.
+
+\emph{Bellman equation and hull.} As in the proof of Theorem~\ref{thm:reduction}(c), a continuation is a choice of $\pi,\kappa$ and of continuations at the successors, which are distinct histories with states $z,\delta(z,0),\delta(z,1)$; if $(z,B-n)\notin A$ the point $(1,P)$ is removed from the mixture. The remaining steps are unchanged: $C_N$ and $C_Q$ are convex and nonincreasing in $w$ (the continuation functions $W_X(t+1,\cdot,z')$ are, for each $z'$ separately), and mixtures attain the hull. Removing the point $(1,P)$ leaves $f=\min(C_N,C_Q)$, which is nonincreasing on $[0,1]$. Never promoting is admissible, so all values are finite.
+
+\emph{Concavity.} For fixed $(t,n,z,w)$ the feasible set does not depend on $\beta$ and the cost of a fixed continuation is linear in the initial state distribution.
+
+\emph{Lattice.} Induct on $t$ for all $(\beta,n,z)$ together. The no-query branch inherits breakpoints in $L_n$ from $W_X(t+1,\beta',n,\cdot,z)$. In the query branch $g_y=\PP(y\mid\beta)\,W_X(t+1,\beta_y,n-1,\cdot,\delta(z,y))$ are convex, nonincreasing and piecewise linear with breakpoints in $L_{n-1}$; steps (ii), (iii) and (v) of Appendix~\ref{app:lattice} use nothing else about them, in particular not that $g_0$ and $g_1$ come from the same function. Step (iv) holds whether or not $f(1)$ is lowered to $P$, since $1\in L_n$. The depth is $\min(n,T-t)$: it is $0$ at $t=T$, where $C_N$ and $C_Q$ are constant in $w$, the no-query branch has depth $\min(n,T-t-1)$, and the query branch has $\min(n-1,T-t-1)+1\le\min(n,T-t)$.
+
+\emph{Sandwich.} By steps (ii) and (iii) every breakpoint of $C_Q$ is attained with $w_0,w_1\in L_{n-1}$. The grid contains $L_B\supseteq L_n$, so restricting budgets to it leaves $C_Q$ unchanged at its breakpoints and at $0$ and $1$, and lowers it nowhere. The hull is therefore unchanged. (At other grid points the restricted $C_Q$ can exceed the true one when $q\ne1/2$.) Interpolation in $\beta$, at fixed $(t,n,w,z)$, bounds a concave function from below, both for $W_X$ and for the post-promotion value inside $P$. The interpolant is a convex combination, at the same $(n,z)$, of convex nonincreasing functions of $w$ with breakpoints in $L_n$, so the lattice argument and the restriction to the grid apply to the interpolated programme as well. The Bellman operator is monotone, which gives the lower bound. The pair $(n,z)$ is tracked exactly, so the extracted policy is admissible; on branches of zero alternative probability it never promotes. Its exactly evaluated cost is an upper bound if its risk is at most $\alpha$.
+\end{proof}
+
+The automaton may also read $t$ and the query decisions, which are public. Let $z'=\delta_t(z,o)$ with $o\in\{\varnothing,0,1\}$ ($\varnothing$: no query) and $A_t\subseteq Z\times\{0,\dots,B\}$, and use $W_X(t+1,\beta',n,\cdot,\delta_t(z,\varnothing))$ in $C_N$. The proof is unchanged: it uses only that the state is a function of the public history that is updated recursively. Finiteness of $Z$ bounds the size of the programme. A rule on the current belief can destroy concavity in $\beta$, and with it the lower bound in (d), because the feasible set then depends on $\beta$; the other parts do not use concavity.
+
+% Source: docs/paper4_continuation/rbdp/results/evidence_work/stress_summary.txt (scripts/.../evidence_work/stress.py); tests/paper4/test_risk_budget_dp_evidence.py.
+\paragraph{Numerical checks.} On 760 cells ($T\le6$, $B\le3$, two to four regimes, automata of two to eight states, $q\in\{1/3,2/5,1/2,3/5,3/4\}$) an exact-fraction version of the programme agrees with an LP over the full strategy tree to $1.3\times10^{-15}$, and none of 41{,}162 value rows has a breakpoint outside $L_n$. On 200 of these cells with $q=1/2$ the solver's bracket contains that value to $10^{-15}$. Its executed policy, re-evaluated by separate code, satisfies the rule at all 277 promotion nodes and has adaptive risk at most $\alpha$ on the adaptive cells.
+
+\subsection{Held-out ablation}
+\label{app:evablation}
+
+% Source: docs/paper4_continuation/rbdp/results/evidence_ablation/{REPORT.md,summary.json}.
+\paragraph{Rules.} U: no requirement. E1: at least one label. W1: at least one challenger win. M2: at least two labels. LW: the latest label is a win. G: a fixed-bet e-process (bet $1/2$) is at least $2$. We ran RB-DP under each rule on the replay of Section~\ref{sec:contemporary} and Appendix~\ref{app:sota} ($c=0.01$, $k=0$), in the configurations $(T,B,\alpha)$ of Table~\ref{tab:evrules}. The exact adaptive risk is at most $\alpha$ for every policy.
+
+\paragraph{What the rules cost.} Without a rule, 6.6\% to 9.1\% of RB-DP's held-out promotions in a configuration come before any label. Every rule removes these. Pooled over datasets, E1, W1, M2 and LW keep at least 99.98\% of RB-DP's fitted value of information in all seven configurations, and G keeps at least 98.3\%. At $B\le6$ they keep at least 99.8\% (E1, W1, M2, LW) and 98.5\% (G) of its held-out saving over never promoting. The label rules change the mean held-out cost by at most 0.06\% (Table~\ref{tab:evrules}); W1 and LW have the same realised mean. G waits for more evidence; its largest difference is $+0.239$ per window, at $(128,6,0.05)$.
+
+\begin{table}[!htbp]
+\centering
+\caption{RB-DP under an evidence rule: mean held-out cost minus unrestricted RB-DP's, with dataset-clustered 95\% bootstrap intervals (100 datasets at $T\le64$, with 9{,}525 windows at $T=32$ and 4{,}577 at $T=64$; 98 datasets and 2{,}090 windows at $T=128$).}
+\label{tab:evrules}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ccc cccc}
+\toprule
+$T$ & $B$ & $\alpha$ & E1 & W1, LW & M2 & G\\
+\midrule
+32 & 4 & 0.10 & $+0.001$ {\scriptsize[$-0.004$, $0.006$]} & $+0.006$ {\scriptsize[$-0.010$, $0.025$]} & $+0.007$ {\scriptsize[$-0.003$, $0.021$]} & $+0.017$ {\scriptsize[$-0.035$, $0.073$]}\\
+64 & 6 & 0.10 & $+0.001$ {\scriptsize[$-0.010$, $0.014$]} & $+0.002$ {\scriptsize[$-0.024$, $0.029$]} & $+0.012$ {\scriptsize[$-0.019$, $0.049$]} & $-0.009$ {\scriptsize[$-0.152$, $0.124$]}\\
+64 & 6 & 0.05 & $+0.004$ {\scriptsize[$-0.008$, $0.016$]} & $+0.010$ {\scriptsize[$-0.012$, $0.034$]} & $+0.007$ {\scriptsize[$-0.017$, $0.030$]} & $+0.043$ {\scriptsize[$-0.008$, $0.097$]}\\
+128 & 6 & 0.10 & $+0.021$ {\scriptsize[$0.000$, $0.045$]} & $-0.007$ {\scriptsize[$-0.061$, $0.038$]} & $-0.007$ {\scriptsize[$-0.063$, $0.038$]} & $+0.087$ {\scriptsize[$-0.225$, $0.426$]}\\
+128 & 6 & 0.05 & $+0.004$ {\scriptsize[$-0.020$, $0.029$]} & $-0.013$ {\scriptsize[$-0.053$, $0.021$]} & $+0.000$ {\scriptsize[$-0.044$, $0.038$]} & $+0.239$ {\scriptsize[$0.102$, $0.422$]}\\
+128 & 8 & 0.10 & $+0.019$ {\scriptsize[$0.001$, $0.043$]} & $-0.008$ {\scriptsize[$-0.064$, $0.040$]} & $-0.027$ {\scriptsize[$-0.083$, $0.019$]} & $-0.010$ {\scriptsize[$-0.292$, $0.270$]}\\
+128 & 8 & 0.05 & $+0.003$ {\scriptsize[$-0.021$, $0.028$]} & $-0.011$ {\scriptsize[$-0.052$, $0.026$]} & $-0.013$ {\scriptsize[$-0.059$, $0.027$]} & $+0.099$ {\scriptsize[$-0.170$, $0.368$]}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The same rule for every method.} A fair comparison under a rule imposes it on the comparators too. With E1, the statistics of CR, WSR and SMT already cannot cross a threshold before a label, HZ is recalibrated with the rule, and mSPRT and the repaired planner P5r are masked or re-solved. Table~\ref{tab:evsame} gives the configurations with $B\le6$. RB-DP's mean is below every comparator's in all five. At $T=128$ it is significantly cheaper than HZ, CR, mSPRT and the best fit-selected comparator at both levels. With LW imposed on both sides, its mean is also below those of CR, WSR, SMT, mSPRT and P5r in all five; the intervals exclude zero for CR and mSPRT at $T\ge64$ and for SMT at $T=32$ and $T=128$.
+
+\begin{table}[!htbp]
+\centering
+\caption{Held-out cost with at least one label required of every method (E1): RB-DP minus each comparator, with dataset-clustered 95\% bootstrap intervals below (negative: RB-DP cheaper). HZ, CR, WSR, SMT and ``best'' are fit-selected as in Table~\ref{tab:sota64}.}
+\label{tab:evsame}
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{ccc ccccccc}
+\toprule
+$T$ & $B$ & $\alpha$ & HZ & CR & WSR & SMT & best & mSPRT & P5r\\
+\midrule
+32 & 4 & 0.10 & $-0.015$ & $-0.009$ & $-0.015$ & $-0.094$ & $-0.012$ & $-0.021$ & $-0.001$\\
+ & & & {\scriptsize[$-0.063$, $0.033$]} & {\scriptsize[$-0.061$, $0.039$]} & {\scriptsize[$-0.065$, $0.034$]} & {\scriptsize[$-0.153$, $-0.043$]} & {\scriptsize[$-0.061$, $0.037$]} & {\scriptsize[$-0.078$, $0.035$]} & {\scriptsize[$-0.012$, $0.007$]}\\[1pt]
+64 & 6 & 0.10 & $-0.372$ & $-0.639$ & $-0.055$ & $-0.148$ & $-0.088$ & $-0.785$ & $-0.037$\\
+ & & & {\scriptsize[$-0.714$, $-0.079$]} & {\scriptsize[$-1.021$, $-0.324$]} & {\scriptsize[$-0.233$, $0.118$]} & {\scriptsize[$-0.395$, $0.070$]} & {\scriptsize[$-0.265$, $0.077$]} & {\scriptsize[$-1.207$, $-0.445$]} & {\scriptsize[$-0.088$, $0.011$]}\\[1pt]
+64 & 6 & 0.05 & $-0.348$ & $-0.587$ & $-0.589$ & $-0.074$ & $-0.073$ & $-0.623$ & $-0.034$\\
+ & & & {\scriptsize[$-0.640$, $-0.112$]} & {\scriptsize[$-0.923$, $-0.308$]} & {\scriptsize[$-0.930$, $-0.312$]} & {\scriptsize[$-0.189$, $0.026$]} & {\scriptsize[$-0.184$, $0.025$]} & {\scriptsize[$-0.939$, $-0.340$]} & {\scriptsize[$-0.065$, $-0.011$]}\\[1pt]
+128 & 6 & 0.10 & $-1.274$ & $-2.220$ & $-0.347$ & $-0.658$ & $-0.570$ & $-2.037$ & $-0.388$\\
+ & & & {\scriptsize[$-2.314$, $-0.413$]} & {\scriptsize[$-3.432$, $-1.241$]} & {\scriptsize[$-0.930$, $0.196$]} & {\scriptsize[$-1.379$, $-0.092$]} & {\scriptsize[$-1.190$, $-0.079$]} & {\scriptsize[$-3.167$, $-1.097$]} & {\scriptsize[$-0.834$, $-0.050$]}\\[1pt]
+128 & 6 & 0.05 & $-1.202$ & $-1.711$ & $-1.664$ & $-0.303$ & $-0.391$ & $-1.738$ & $-0.378$\\
+ & & & {\scriptsize[$-2.124$, $-0.462$]} & {\scriptsize[$-2.679$, $-0.890$]} & {\scriptsize[$-2.674$, $-0.876$]} & {\scriptsize[$-0.642$, $0.013$]} & {\scriptsize[$-0.731$, $-0.069$]} & {\scriptsize[$-2.691$, $-0.951$]} & {\scriptsize[$-0.986$, $0.009$]}\\[1pt]
+\bottomrule
+\end{tabular}
+\end{table}
