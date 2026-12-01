@@ -7,7 +7,7 @@
 \usepackage{algorithm}
 \usepackage{algorithmic}
 \usepackage{icml2026}
-\usepackage{longtable,placeins,multirow}
+\usepackage{longtable,placeins,multirow,array}
 \usepackage{enumitem}
 \usepackage{xcolor}
 
@@ -303,7 +303,7 @@ The 44 streams come from four domains with different origins of sequential depen
 \paragraph{Fitting.} We fit the two-state model to each stream by maximum likelihood, with emissions clipped to $[0.02,0.98]$, and solve at $d=1$, $T\in\{16,32\}$, $B\le4$, $\alpha=0.1$ (Appendix~\ref{app:protocol}). The best-cell $\rhoG$ ranges from 0.001 (Tetouan power) to 0.44 (geyser). In that cell the i.i.d.-optimal policy's adaptive risk is 0.15 to 0.8 against $\alpha=0.1$.
 
 
-\paragraph{Baseline comparison.} On each of the 44 fitted chains we ran seven policies over 12 settings ($T\in\{16,32\}$, $B\in\{2,3,4\}$, $\alpha\in\{0.05,0.1\}$, label cost $c=0.01$, $k=0$; 528 settings). Cost and worst-case adaptive risk are exact. The policies are P1 fixed-sample test, P2 count SPRT~\citep{wald1945sequential}, P3 HMM-filter threshold, P4 myopic value-of-information rule, P5 i.i.d.-optimal planner, P6 e-process gate, and P7 RB-DP. P3 to P5 are calibrated to the i.i.d.\ null. Of their causal-safe versions, P3c and P4c are recalibrated to exact adaptive risk $\alpha$, and P5r is the cheaper of a deflated-level re-solve, over levels $\alpha p/q$ with $1\le p\le q\le8$, and mixing with never-promote. Finally, P8 is the one-sided mixture SPRT of always-valid A/B testing~\citep{johari2022always}, run with its textbook threshold $1/\alpha$ and, as P8c, recalibrated to exact adaptive risk $\alpha$.
+\paragraph{Baseline comparison.} On each of the 44 fitted chains we ran seven policies over 12 settings ($T\in\{16,32\}$, $B\in\{2,3,4\}$, $\alpha\in\{0.05,0.1\}$, label cost $c=0.01$, $k=0$; 528 settings; details in Table~\ref{tab:specs}). Cost and worst-case adaptive risk are exact. The policies are P1 fixed-sample test, P2 count SPRT~\citep{wald1945sequential}, P3 HMM-filter threshold, P4 myopic value-of-information rule, P5 i.i.d.-optimal planner, P6 e-process gate, and P7 RB-DP. P3 to P5 are calibrated to the i.i.d.\ null. Of their causal-safe versions, P3c and P4c are recalibrated to exact adaptive risk $\alpha$, and P5r is the cheaper of a deflated-level re-solve, over levels $\alpha p/q$ with $1\le p\le q\le8$, and mixing with never-promote. Finally, P8 is the one-sided mixture SPRT of always-valid A/B testing~\citep{johari2022always}, run with its textbook threshold $1/\alpha$ and, as P8c, recalibrated to exact adaptive risk $\alpha$.
 
 % Source: REAL_CHAINS.md, Phase 7 T16/32 panel and Phase 9 panel.
 \begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
@@ -791,6 +791,36 @@ $K$ & $\eta$ & $B$ & $T=8$ & 16 & 20 & 24 & 32 & 48 & 64 & 100 & $\Gamma$ & i.i.
 
 \section{Full baseline table}
 \label{app:e4}
+
+\paragraph{How each baseline was run.} Table~\ref{tab:specs} lists the settings. Every policy is a rule for querying and for the first promotion, sees a label one round after querying it, and uses RB-DP's controller after promotion, so differences come from the gate and the query rule. All searches use the fitted model only; no held-out outcome enters.
+
+% Source: scripts/paper4_continuation/rbdp/{iid_failure/iidlib.py, iid_failure/runner.py, real_data/run_phase9.py, real_data/run_phase11_msprt.py, baselines/betting_gate.py, phase13/comparators.py}.
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.14\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}p{0.32\linewidth}@{}}
+\caption{Baseline settings. ``Every round'': query each round until the $B$ labels are spent. Ties are randomised to reach risk $\alpha$. ``Mixed'': run with probability $\min\{1,\alpha/R\}$, else never promote, with $R$ the gate's exact adaptive risk (for P6, its Ville bound $1/\theta$).}\label{tab:specs}\\
+\toprule
+Policy & Statistic & Queries & Search and calibration\\
+\midrule
+\endhead
+P1 fixed sample & number of wins in the first $B$ labels & every round; decides at round $B+1$ & win threshold with i.i.d.\ risk exactly $\alpha$ \\
+P2 count SPRT & log-likelihood ratio of i.i.d.\ $\mathrm{Bernoulli}(e_1)$ against $1/2$, upper boundary only & every round & smallest threshold with i.i.d.\ risk exactly $\alpha$ \\
+P3 / P3c filter & belief $\beta_t$ of the fitted HMM & every round & smallest threshold on $\beta_t$ with i.i.d.\ / exact adaptive risk $\alpha$ \\
+P4 / P4c myopic VOI & belief $\beta_t$ & query if the one-step value of information exceeds $0.01$ & as P3 / P3c \\
+P5 i.i.d.-optimal & full state of the i.i.d.\ programme & optimised & RB-DP's solver with the i.i.d.\ null (belief grid 201) \\
+P5r repaired & as P5 & optimised & cheaper of a re-solve at the largest safe level among $\alpha p/q$, $1\le p\le q\le8$ (by bisection), and P5 mixed \\
+P6 e-process gate & stake-1 wealth: doubles on a win, zero after a loss & cost-optimal controller under the gate & $\theta\in\{2,4,\dots,2^B\}$, mixed, cheapest \\
+P8 / P8c mSPRT & mixture of likelihood ratios, uniform on $[1/2,1]$ & every round & P8: threshold $1/\alpha$; P8c: cheapest member with exact adaptive risk at most $\alpha$ \\
+P9 Kelly gate & wealth with HMM-informed Kelly stakes $f\in\{\tfrac12,1,2\}$ or stake 1 & cost-optimal controller under the gate & 14 thresholds from $1.25$ to $32$, mixed, cheapest \\
+HZ & binary growth-optimal e-value, alternative $\max(\hat p_t,1/2)$ & every round; when the HMM predicts a lead; or optimised under the gate & calibrated to exact adaptive risk $\alpha$ by threshold path with ties or mixing, cheapest \\
+CR & one- and two-sided empirical-Bernstein confidence sequences, sub-exponential mixture e-process & as HZ & as HZ \\
+WSR & one-sided betting: aGRAPA, predictable plug-in empirical Bernstein & as HZ & as HZ \\
+SMT & Algorithm 1 of~\citet{sethi2026asymptotically} on the queried-label chain & as HZ & as HZ \\
+RB-DP (P7) & belief, labels left, risk budget & optimised & adaptive-null programme at level $\alpha$ \\
+\bottomrule
+\end{longtable}}
+
+
 
 On 40 cells (Table~\ref{tab:e4}) we compare RB-DP with two causal-safe alternatives at $\alpha=1/10$: the i.i.d.-optimal policy repaired by mixing with never-promote, and a stake-1 e-process gate with threshold $\theta\in\{2,4,8\}$, safe by Ville's inequality~\citep{ville1939etude,ramdas2023gametheoretic}. No safe baseline beats RB-DP. On anti-persistent chains the repair captures 0.47 to 0.68 of RB-DP's value of information and the e-process gate 0.74 to 0.96; with $c=1/100$, $k=1/20$ the order flips (0.89 to 0.92 and 0.72 to 0.80). The unrepaired i.i.d.\ policy has more value of information than RB-DP but is unsafe ($2\alpha$ to $4\alpha$ without costs, $1.33\alpha$ with them).
 
