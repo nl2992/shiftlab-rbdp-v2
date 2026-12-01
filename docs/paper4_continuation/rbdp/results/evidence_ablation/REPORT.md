@@ -21,7 +21,7 @@ saving over never promoting. Retained saving is 98.5% or more everywhere (at B =
 
 **Same rule on both sides.** With at least one label required (E1), RB-DP's held-out mean is lower than every comparator's in the five
 configurations with a full comparator set. At T = 128, B = 6 the interval excludes zero against HZ, CR, mSPRT and the best
-fit-selected comparator at both alpha: -0.571 [-1.19, -0.08] at .10 and -0.391 [-0.73, -0.07] at .05 for the last. It includes
+fit-selected comparator at both alpha: -0.570 [-1.19, -0.08] at .10 and -0.391 [-0.73, -0.07] at .05 for the last. It includes
 zero against WSR at .10 and against SMT at .05 (and P5r at .05, narrowly). At T = 64 the interval against the best fit-selected
 comparator includes zero at both alpha (HZ, CR and mSPRT exclude it; WSR and P5r exclude it at .05). At T = 32 it excludes zero
 only against SMT. With a win as the latest label (LW) the CR / WSR / SMT / mSPRT columns follow the same pattern; against SMT at
@@ -43,4 +43,4 @@ only against SMT. With a win as the latest label (LW) the CR / WSR / SMT / mSPRT
   as the gaps to most comparators, so no T = 32 conclusion should rest on them. From T = 64 up, RB-DP-U matches the stored rows exactly.
 * The rules were run with these datasets already seen in Phase 13, so this is an ablation, not a pre-registered test.
 * The lattice extension to finite evidence automata (`drafts/app_evidence_lattice.tex`) has an AI audit but no human review.
-  Nothing here is in the manuscript.
+  In the manuscript from 2026-12-01: theorem, proof and tables in Appendix F (`app_evlattice.tex`), summary in Section 6.3.
