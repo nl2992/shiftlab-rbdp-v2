@@ -36,7 +36,7 @@ The automaton may also read $t$ and the query decisions, which are public. Let $
 \label{app:evablation}
 
 % Source: docs/paper4_continuation/rbdp/results/evidence_ablation/{REPORT.md,summary.json}.
-\paragraph{Rules.} U: no requirement. E1: at least one label. W1: at least one challenger win. M2: at least two labels. LW: the latest label is a win. G: a fixed-bet e-process (bet $1/2$) is at least $2$. We ran RB-DP under each rule on the replay of Section~\ref{sec:contemporary} and Appendix~\ref{app:sota} ($c=0.01$, $k=0$), in the configurations $(T,B,\alpha)$ of Table~\ref{tab:evrules}. The exact adaptive risk is at most $\alpha$ for every policy.
+\paragraph{Rules.} U: no requirement. E1: at least one label. W1: at least one challenger win. M2: at least two labels. LW: the latest label is a win. G: a fixed-bet e-process (bet $1/2$) is at least $2$. We ran RB-DP under each rule on the replay of Section~\ref{sec:contemporary} and Appendix~\ref{app:sota} ($c=0.01$, $k=0$), in the configurations $(T,B,\alpha)$ of Table~\ref{tab:evrules}. The exact adaptive risk is at most $\alpha$ for every policy. The ablation is exploratory: it reuses held-out windows analysed before the rules were chosen, so it is not an independent confirmation.
 
 \paragraph{What the rules cost.} Without a rule, 6.6\% to 9.1\% of RB-DP's held-out promotions in a configuration come before any label. Every rule removes these. Pooled over datasets, E1, W1, M2 and LW keep at least 99.98\% of RB-DP's fitted value of information in all seven configurations, and G keeps at least 98.3\%. At $B\le6$ they keep at least 99.8\% (E1, W1, M2, LW) and 98.5\% (G) of its held-out saving over never promoting. The label rules change the mean held-out cost by at most 0.06\% (Table~\ref{tab:evrules}); W1 and LW have the same realised mean. G waits for more evidence; its largest difference is $+0.239$ per window, at $(128,6,0.05)$.
 
@@ -62,6 +62,9 @@ $T$ & $B$ & $\alpha$ & E1 & W1, LW & M2 & G\\
 \end{table}
 
 \paragraph{The same rule for every method.} A fair comparison under a rule imposes it on the comparators too. With E1, the statistics of CR, WSR and SMT already cannot cross a threshold before a label, HZ is recalibrated with the rule, and mSPRT and the repaired planner P5r are masked or re-solved. Table~\ref{tab:evsame} gives the configurations with $B\le6$. RB-DP's mean is below every comparator's in all five. At $T=128$ it is significantly cheaper than HZ, CR, mSPRT and the best fit-selected comparator at both levels. With LW imposed on both sides, its mean is also below those of CR, WSR, SMT, mSPRT and P5r in all five; the intervals exclude zero for CR and mSPRT at $T\ge64$ and for SMT at $T=32$ and $T=128$.
+
+% Source: docs/paper4_continuation/rbdp/results/evidence_ablation/multiplicity.json (multiplicity.py).
+\paragraph{Multiple comparisons.} The intervals in Tables~\ref{tab:evrules} and~\ref{tab:evsame} are marginal. With a Bonferroni correction over the 35 comparisons of Table~\ref{tab:evsame} (dataset-clustered bootstrap, 40{,}000 resamples), 12 intervals still exclude zero, all in RB-DP's favour: CR and mSPRT in the four configurations with $T\ge64$, WSR at $\alpha=0.05$ for $T=64$ and $T=128$, HZ at $T=128$, $\alpha=0.05$, and SMT at $T=32$.
 
 \begin{table}[!htbp]
 \centering
