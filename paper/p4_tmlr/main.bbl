@@ -1,4 +1,4 @@
-\begin{thebibliography}{36}
+\begin{thebibliography}{37}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -102,6 +102,13 @@ Johari, R., Koomen, P., Pekelis, L., and Walsh, D.
 \newblock \emph{Operations Research}, 70\penalty0 (3):\penalty0 1806--1821,
   2022.
 \newblock \doi{10.1287/opre.2021.2135}.
+
+\bibitem[Kim et~al.(2011)Kim, Lee, Kim, and Poupart]{kim2011pointbased}
+Kim, D., Lee, J., Kim, K.-E., and Poupart, P.
+\newblock Point-based value iteration for constrained {POMDP}s.
+\newblock In \emph{Proceedings of the Twenty-Second International Joint
+  Conference on Artificial Intelligence}, pp.\  1968--1973, 2011.
+\newblock \doi{10.5591/978-1-57735-516-8/IJCAI11-329}.
 
 \bibitem[Kitamura et~al.(2025)Kitamura, Kozuno, Kumagai, Hoshino, Hosoe,
   Kasaura, Hamaya, Parmas, and Matsuo]{kitamura2025nearoptimal}
