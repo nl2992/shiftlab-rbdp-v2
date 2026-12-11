@@ -51,7 +51,7 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
 ## 4. Submission package
 
 - [ ] 4.1 README: finish the uncommitted ICML rewrite (kept as the starting draft); update test count and results.
-- [ ] 4.2 `build.sh`, `DRAFT_STATUS.md` (replace with pointer here), folder naming note.
+- [x] 4.2 `build.sh`, `DRAFT_STATUS.md` (replace with pointer here), folder naming note.
 - [ ] 4.3 Bibliography: every entry resolves (title/venue/year checked), no unused or missing keys.
 - [ ] 4.4 Tables reproducible: `make_tables.py` regenerates the tables; numbers in text match result JSONs.
 - [ ] 4.5 Anonymised supplement: no names, emails, GitHub URLs or absolute paths in `supplement/`; zip builds.
@@ -80,3 +80,5 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
   is costlier than RB-DP in 4-7 of 40 random cells, by up to 19% of VOI. No change needed.
 - 2026-12-11 · 3.2 · running: hedged planner (mixture over transition scales 1/2, 1, 2) on the 40 switch-rate cells,
   `results/misspec_mixture_v1.jsonl` (script existed, never run).
+- 2026-12-11 · 4.2 · PASS. build.sh header says ICML; DRAFT_STATUS.md now points here (TMLR version kept with date);
+  NEXT_ACTION.md points here.
