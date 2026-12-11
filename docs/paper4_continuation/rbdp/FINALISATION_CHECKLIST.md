@@ -108,3 +108,5 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
 - 2026-12-11 · 3.2 · PASS. Hedged RB-DP (mixture over switch-rate scales 1/2, 1, 2; six-state HMM) on 40 cells:
   rates halved -> median VOI share 0.66 vs -0.17 unhedged; doubled -> 0.38 both; risk exactly alpha in all cells.
   Paragraph added to App. misspec. Parameter uncertainty is handled within the exact theory.
+- 2026-12-11 · 2.4 · [~] Not run: no untouched promotion-dataset source ready. Stated limitation: primary comparison
+  chosen post hoc; the pooled 7-configuration test is the multiplicity-free claim.
