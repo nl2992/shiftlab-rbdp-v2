@@ -14,13 +14,13 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
 
 ## 1. Proof audit
 
-- [ ] 1.1 Adaptive-null risk recursion (Lemma 1) and its information assumptions (what the learner sees, private
+- [x] 1.1 Adaptive-null risk recursion (Lemma 1) and its information assumptions (what the learner sees, private
   randomisation, one-round delay). Pass: a fresh-context adversarial review (different model, e.g. Codex) finds no
   incorrect claim left unfixed; every assumption is stated in the theorem or setup.
-- [ ] 1.2 Exact reduction (Thm 1) and dyadic lattice (Thm 2), including the rational-cap extension. Same pass rule.
-- [ ] 1.3 Evidence-automaton extension (Thm 3 / WP3, `app_evlattice.tex`) and its certified lower/upper bounds.
+- [x] 1.2 Exact reduction (Thm 1) and dyadic lattice (Thm 2), including the rational-cap extension. Same pass rule.
+- [x] 1.3 Evidence-automaton extension (Thm 3 / WP3, `app_evlattice.tex`) and its certified lower/upper bounds.
   Same pass rule; cite the 40 tests and LP agreement as numerical support.
-- [ ] 1.4 Minimal-test-supermartingale interpretation. Pass: stated as an interpretation with its exact scope, or
+- [x] 1.4 Minimal-test-supermartingale interpretation. Pass: stated as an interpretation with its exact scope, or
   softened where the reviewer objects.
 - [U] 1.5 Independent human proof read. Cannot be done by the agent. Deliverable for the user: a reviewer packet
   (`docs/paper4_continuation/rbdp/review/PROOF_PACKET.md`) listing each claim, its proof location and the audit notes.
@@ -63,6 +63,10 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
 (Each loop iteration appends: date, item, outcome, commit.)
 
 - 2026-12-11 · 1.1-1.4 · Codex rate-limited until 05:01; fresh-context Claude referee launched instead (results pending).
+- 2026-12-11 · 1.1-1.4 · PASS. Referee: no incorrect claim; 4 gap-fixable items fixed (nu at unreachable histories,
+  R_sigma as subgame value, Prop. supermart (c) filtration, supermartingale wording rescoped, rational-cap citation +
+  appendix paragraph, Cor. sandwich proof added). Packet for 1.5: `review/PROOF_PACKET.md`. Body ends p. 8; Impact
+  Statement (not counted) now starts p. 9. Not audited: O(N log N) claim, app_evidence evidence-bar theorem.
 - 2026-12-11 · 2.1-2.3 · PASS. `phase13/primary_stats.py` -> `results/phase13/primary_stats.{json,md}`. Primary (T128 B6
   a.1 vs best): -1.09% [-2.20, -0.13], p = 0.026 (declared post hoc, stated in App. sota). Holm over 7 configs: none
   survive alone (min adj. p 0.14). Pooled dataset-clustered single test: -0.48% [-0.87, -0.15], p = 0.003, 7/7 point
