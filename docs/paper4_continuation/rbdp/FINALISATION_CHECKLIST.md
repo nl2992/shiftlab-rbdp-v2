@@ -41,7 +41,7 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
 - [x] 3.1 Misspecification: extend `scripts/.../misspec` to wrong transition, emission and persistence parameters
   separately (small grid). Pass: risk stays within budget in every cell (guarantee is model-free) and the cost share
   of the correctly specified value of information is reported.
-- [ ] 3.2 Optional: three-state truth fitted by a two-state model, or parameter-uncertainty draws. Skip if slow.
+- [x] 3.2 Optional: three-state truth fitted by a two-state model, or parameter-uncertainty draws. Skip if slow.
 - [x] 3.3 Computational envelope: table of runtime and peak memory vs (T, B), dense vs sparse, using existing
   `premium_largeB_sparse_v1.jsonl` / timing records where available; add memory where missing. State the
   exponential-in-B lattice size explicitly.
@@ -105,3 +105,6 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
   T in {64,128}; 'every comparator ran' corrected; per-cell 'significantly' -> 'unadjusted interval excludes zero';
   Conclusion: matches best at T = 32, beats repaired IID planner at longer horizons. Body ends p. 8. Left as is:
   body table intervals use 2,000 draws vs 10,000 in App. sota (differ in 3rd decimal).
+- 2026-12-11 · 3.2 · PASS. Hedged RB-DP (mixture over switch-rate scales 1/2, 1, 2; six-state HMM) on 40 cells:
+  rates halved -> median VOI share 0.66 vs -0.17 unhedged; doubled -> 0.38 both; risk exactly alpha in all cells.
+  Paragraph added to App. misspec. Parameter uncertainty is handled within the exact theory.
