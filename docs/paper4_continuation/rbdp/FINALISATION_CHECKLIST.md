@@ -55,7 +55,7 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
 - [~] 4.3 Bibliography: every entry resolves (title/venue/year checked), no unused or missing keys.
 - [x] 4.4 Tables reproducible: `make_tables.py` regenerates the tables; numbers in text match result JSONs.
 - [x] 4.5 Anonymised supplement: no names, emails, GitHub URLs or absolute paths in `supplement/`; zip builds.
-- [ ] 4.6 Full test suite passes; final PDF builds; body is 8 pages; no draft markers.
+- [x] 4.6 Full test suite passes; final PDF builds; body is 8 pages; no draft markers.
 - [ ] 4.7 Final pre-submission review pass on the PDF (wording matches evidence; no overclaiming).
 
 ## Log
@@ -94,3 +94,5 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
   different order), so committed values are kept. New stats (primary_stats.py) use their own fixed seed.
 - 2026-12-11 · 4.1 · PASS. README: status pointer, longer-horizon + pooled result, one-label rule, evidence solver,
   new result rows (primary stats, phase14, evidence, misspec mixture), test count 178.
+- 2026-12-11 · 4.6 · PASS. 178/178 tests pass (2 min). PDF 43 pp builds, draft markers off, no undefined refs;
+  fixed duplicate tab:specs label (longtable header). Body ends p. 8.
