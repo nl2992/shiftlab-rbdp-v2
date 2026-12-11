@@ -6,6 +6,8 @@ Code, proofs, results and manuscript for **RB-DP**, an exact solver for deciding
 
 **Paper:** [`paper/p4_tmlr/main.pdf`](paper/p4_tmlr/main.pdf) (ICML format; the folder keeps the name of an earlier draft)
 
+**Status:** submission checklist with pass/fail state in [`docs/paper4_continuation/rbdp/FINALISATION_CHECKLIST.md`](docs/paper4_continuation/rbdp/FINALISATION_CHECKLIST.md).
+
 ![Overview of RB-DP](paper/p4_tmlr/figures/fig_overview.png)
 
 ## The problem
@@ -21,7 +23,8 @@ The usual i.i.d. null treats each disagreement as a fair coin. Under drift, the 
 - **I.i.d. calibration is unsafe.** Worst-case adaptive risk reaches 4α on synthetic chains and 8α on real sequences.
 - **The price of safety persists.** The premium settles at 0.05 to 0.40 of the value of information at long horizons.
 - **Real sequences.** On models fitted to 44 sequences from four domains (528 settings), RB-DP stays within the adaptive budget and costs no more than any of seven causal-safe baselines. I.i.d.-calibrated policies break the budget on 40 of them.
-- **Held-out replay.** On 100 promotion datasets, RB-DP matches the best safe baseline.
+- **Held-out replay.** On 100 promotion datasets at 32 rounds, RB-DP matches the best safe baseline. At 128 rounds and six labels its mean cost is 1.09% below the best fit-selected contemporary anytime-valid test (95% CI 0.13% to 2.20%). Pooled over the seven longer-horizon configurations, one dataset-clustered test gives 0.48% lower cost (95% CI 0.15% to 0.87%, p = 0.003), and RB-DP is cheaper in all seven.
+- **Evidence before promotion.** Requiring one label before any promotion keeps the programme exact and changes held-out cost by at most 0.04%.
 
 The exact results are for label delay 1. For delay 2 there is an upper-bound solver only.
 
@@ -34,7 +37,7 @@ git clone https://github.com/nl2992/shiftlab-rbdp-v2.git
 cd shiftlab-rbdp-v2
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-pytest -q          # 138 tests, about 2 minutes
+pytest -q          # 178 tests, a few minutes
 ```
 
 ## Quick start
@@ -79,6 +82,7 @@ The i.i.d.-optimal plan looks cheaper because it spends twice the allowed adapti
 |---|---|
 | `risk_budget_dp_fast.py` | Main solver, delay 1 |
 | `risk_budget_dp_sparse.py` | Sparse variant for larger label budgets (to B = 16) |
+| `risk_budget_dp_evidence.py` | Evidence-constrained programme (e.g. one label before promotion) |
 | `risk_budget_dp_d2.py` | Delay 2, upper bound only |
 | `risk_budget_dp.py` | First version, kept as a reference |
 | `frontier_cuts.py`, `frontier_cuts_fast.py` | Exact sequence-form solver used for validation |
@@ -94,9 +98,12 @@ Result records are committed, and `% Source:` comments in `paper/p4_tmlr/main.te
 | Synthetic baselines | `e4_baselines.py`, `baselines/` | `E1_E4_VALIDATION_BASELINES.md`, `results/betting_baseline_v1.jsonl` |
 | Three and four regimes, derandomisation | `kstate/` | `results/kstate_premium_v1.jsonl` to `results/kstate_premium_v3.jsonl`, `results/derandomise_v1.jsonl` |
 | Larger label budgets | `sparse/` | `results/premium_largeB_sparse_v1.jsonl` |
-| Misspecified alternatives | `misspec/` | `results/misspec_synthetic_v1.jsonl`, `results/misspec_synthetic_dep_v1.jsonl` |
+| Misspecified alternatives | `misspec/` | `results/misspec_synthetic_v1.jsonl`, `results/misspec_synthetic_dep_v1.jsonl`, `results/misspec_mixture_v1.jsonl` |
 | Real sequences and held-out replay (Section 6) | `real_data/`, `iid_failure/` | `real_data/REAL_CHAINS.md`, `real_data/results/` |
 | Contemporary anytime-valid tests | `phase13/` | `results/phase13/` |
+| Primary comparison, Holm family, pooled test | `phase13/primary_stats.py` | `results/phase13/primary_stats.md` |
+| Repaired i.i.d. planner at longer horizons; belief-grid convergence | `phase14/` | `results/phase14/summary.md` |
+| Evidence-constrained promotion | `evidence_ablation/`, `evidence_gap_v2/` | `results/evidence_ablation/`, `EVIDENCE_LATTICE_THEOREM.md` |
 | Proof stress tests | `proof_stress.py`, `review/` | `PROOFS.md`, `results/proof_stress_v1.json` |
 | Delay 2 | `d2_validation.py`, `d2_longhorizon_run.py` | `DELAY2.md`, `D2_LONG_HORIZON.md` |
 

@@ -50,7 +50,7 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
 
 ## 4. Submission package
 
-- [ ] 4.1 README: finish the uncommitted ICML rewrite (kept as the starting draft); update test count and results.
+- [x] 4.1 README: finish the uncommitted ICML rewrite (kept as the starting draft); update test count and results.
 - [x] 4.2 `build.sh`, `DRAFT_STATUS.md` (replace with pointer here), folder naming note.
 - [~] 4.3 Bibliography: every entry resolves (title/venue/year checked), no unused or missing keys.
 - [x] 4.4 Tables reproducible: `make_tables.py` regenerates the tables; numbers in text match result JSONs.
@@ -92,3 +92,5 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
 - 2026-12-11 · 4.4 · PASS. make_tables.py --check: 0 rows differ from main.tex. summarize_stage4.py reproduces every
   point estimate and win/tie/loss count exactly; bootstrap CI endpoints move by <= 0.015 (seeded RNG consumed in a
   different order), so committed values are kept. New stats (primary_stats.py) use their own fixed seed.
+- 2026-12-11 · 4.1 · PASS. README: status pointer, longer-horizon + pooled result, one-label rule, evidence solver,
+  new result rows (primary stats, phase14, evidence, misspec mixture), test count 178.
