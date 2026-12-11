@@ -1,0 +1,63 @@
+# RB-DP finalisation checklist (ICML 2027)
+
+Single source of truth for submission readiness. Supersedes `paper/p4_tmlr/DRAFT_STATUS.md` (TMLR, 2026-11-21) and the
+2026-11 entries of `docs/paper4_continuation/NEXT_ACTION.md`. Branch `finalise/icml`, cut from `main` at `f452ca6`.
+
+**Standard.** A relatively positive result that is defensible. Each item passes when the claim the paper makes is
+supported and stated at the strength the evidence allows. We do not chase new theorems, new comparators or delay two.
+A real problem found during an item is recorded as BLOCKED with the finding, not turned into new research.
+
+**Hard constraints for every edit.** Main body stays at 8 pages (new material goes to an appendix). PDF builds with
+no undefined references. No push or PR without the user's OK. One local commit per item.
+
+Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked (reason given), `[U]` user action.
+
+## 1. Proof audit
+
+- [ ] 1.1 Adaptive-null risk recursion (Lemma 1) and its information assumptions (what the learner sees, private
+  randomisation, one-round delay). Pass: a fresh-context adversarial review (different model, e.g. Codex) finds no
+  incorrect claim left unfixed; every assumption is stated in the theorem or setup.
+- [ ] 1.2 Exact reduction (Thm 1) and dyadic lattice (Thm 2), including the rational-cap extension. Same pass rule.
+- [ ] 1.3 Evidence-automaton extension (Thm 3 / WP3, `app_evlattice.tex`) and its certified lower/upper bounds.
+  Same pass rule; cite the 40 tests and LP agreement as numerical support.
+- [ ] 1.4 Minimal-test-supermartingale interpretation. Pass: stated as an interpretation with its exact scope, or
+  softened where the reviewer objects.
+- [U] 1.5 Independent human proof read. Cannot be done by the agent. Deliverable for the user: a reviewer packet
+  (`docs/paper4_continuation/rbdp/review/PROOF_PACKET.md`) listing each claim, its proof location and the audit notes.
+
+## 2. Empirical audit (statistics)
+
+- [ ] 2.1 Declare the primary comparison: T = 128, B = 6, alpha = 0.1, RB-DP vs best fit-selected comparator on the
+  98-dataset held-out replay. State honestly that it was fixed after the Stage 4 runs.
+- [ ] 2.2 Dataset-level paired bootstrap for the primary comparison (absolute and relative difference).
+  Pass: interval reported as is; the 1.09% claim is kept if the interval excludes zero.
+- [ ] 2.3 Holm correction over the small family of Stage 4 configurations (8 cells, best comparator). Pass: reported
+  as a table; the paper's wording matches what survives. The 35-comparison Bonferroni audit stays as exploratory.
+- [~] 2.4 Fresh untouched evaluation set. Optional: run only if a ready source exists; otherwise a stated limitation.
+- [ ] 2.5 Fold the Phase 14 (P5r vs RB-DP) results into the appendix or ledger as supporting evidence.
+
+## 3. Robustness
+
+- [ ] 3.1 Misspecification: extend `scripts/.../misspec` to wrong transition, emission and persistence parameters
+  separately (small grid). Pass: risk stays within budget in every cell (guarantee is model-free) and the cost share
+  of the correctly specified value of information is reported.
+- [ ] 3.2 Optional: three-state truth fitted by a two-state model, or parameter-uncertainty draws. Skip if slow.
+- [ ] 3.3 Computational envelope: table of runtime and peak memory vs (T, B), dense vs sparse, using existing
+  `premium_largeB_sparse_v1.jsonl` / timing records where available; add memory where missing. State the
+  exponential-in-B lattice size explicitly.
+- [ ] 3.4 Generic risk-grid comparison: use `uniform_grid_baseline_v1.jsonl` (exists) to show the exact lattice vs a
+  uniform grid. Pass: one appendix table or sentence.
+
+## 4. Submission package
+
+- [ ] 4.1 README: finish the uncommitted ICML rewrite (kept as the starting draft); update test count and results.
+- [ ] 4.2 `build.sh`, `DRAFT_STATUS.md` (replace with pointer here), folder naming note.
+- [ ] 4.3 Bibliography: every entry resolves (title/venue/year checked), no unused or missing keys.
+- [ ] 4.4 Tables reproducible: `make_tables.py` regenerates the tables; numbers in text match result JSONs.
+- [ ] 4.5 Anonymised supplement: no names, emails, GitHub URLs or absolute paths in `supplement/`; zip builds.
+- [ ] 4.6 Full test suite passes; final PDF builds; body is 8 pages; no draft markers.
+- [ ] 4.7 Final pre-submission review pass on the PDF (wording matches evidence; no overclaiming).
+
+## Log
+
+(Each loop iteration appends: date, item, outcome, commit.)
