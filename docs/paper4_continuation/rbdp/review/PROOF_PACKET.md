@@ -23,5 +23,6 @@ evidence-bar theorem in `app_evidence.tex`.
 strategy-tree LP agreement ~1e-15); 760 cells / 41,162 value rows checked for lattice violations
 (`results/lattice_assumptions.json`); earlier review `PROOF_REVIEW.md`.
 
-**Ask of the human reader:** confirm or reject each "correct" row; in particular Prop. supermart (c) and the
-rational-cap paragraph, which are the newest text.
+**Ask of the human reader:** confirm or reject each "correct" row; in particular Prop. supermart (c), the
+rational-cap paragraph and the proof of Cor. sandwich, which are the newest text (proposed by the model reviewer,
+not independently reviewed).

@@ -56,6 +56,8 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
 - [x] 4.4 Tables reproducible: `make_tables.py` regenerates the tables; numbers in text match result JSONs.
 - [x] 4.5 Anonymised supplement: no names, emails, GitHub URLs or absolute paths in `supplement/`; zip builds.
 - [x] 4.6 Full test suite passes; final PDF builds; body is 8 pages; no draft markers.
+- [U] 4.8 AI Disclosure Statement (required by ICML 2027, outside the page limit). Draft added after the Impact
+  Statement; authors must confirm it describes their actual use of AI tools.
 - [x] 4.7 Final pre-submission review pass on the PDF (wording matches evidence; no overclaiming).
 
 ## Log
@@ -110,3 +112,6 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
   Paragraph added to App. misspec. Parameter uncertainty is handled within the exact theory.
 - 2026-12-11 · 2.4 · [~] Not run: no untouched promotion-dataset source ready. Stated limitation: primary comparison
   chosen post hoc; the pooled 7-configuration test is the multiplicity-free claim.
+- 2026-12-11 · final · Advisor pass: last 'significantly' (App. sota Results) -> unadjusted wording; pooled test
+  flagged as also post hoc (uses all 7 configs, no selection); abstract '98 to 100 datasets'; hedged para reports
+  5/20 losses. ICML 2027 CFP read: 8-page body, Impact Statement not counted, AI Disclosure Statement required (4.8).
