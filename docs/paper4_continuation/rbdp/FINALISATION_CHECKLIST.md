@@ -53,7 +53,7 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
 - [ ] 4.1 README: finish the uncommitted ICML rewrite (kept as the starting draft); update test count and results.
 - [x] 4.2 `build.sh`, `DRAFT_STATUS.md` (replace with pointer here), folder naming note.
 - [~] 4.3 Bibliography: every entry resolves (title/venue/year checked), no unused or missing keys.
-- [ ] 4.4 Tables reproducible: `make_tables.py` regenerates the tables; numbers in text match result JSONs.
+- [x] 4.4 Tables reproducible: `make_tables.py` regenerates the tables; numbers in text match result JSONs.
 - [x] 4.5 Anonymised supplement: no names, emails, GitHub URLs or absolute paths in `supplement/`; zip builds.
 - [ ] 4.6 Full test suite passes; final PDF builds; body is 8 pages; no draft markers.
 - [ ] 4.7 Final pre-submission review pass on the PDF (wording matches evidence; no overclaiming).
@@ -89,3 +89,6 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
 - 2026-12-11 · 4.5 · PASS. No names/emails/URLs/abs paths in sources or supplement; PDF author 'Anonymous Authors'.
   Supplement gained sparse + evidence solvers, their tests (+exact_lp.py), phase13 stats scripts; 152 tests pass
   standalone (2.6 min). Note: package name 'shiftlab' matches the public GitHub repo name; rename if strict.
+- 2026-12-11 · 4.4 · PASS. make_tables.py --check: 0 rows differ from main.tex. summarize_stage4.py reproduces every
+  point estimate and win/tie/loss count exactly; bootstrap CI endpoints move by <= 0.015 (seeded RNG consumed in a
+  different order), so committed values are kept. New stats (primary_stats.py) use their own fixed seed.
