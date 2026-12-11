@@ -27,11 +27,11 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
 
 ## 2. Empirical audit (statistics)
 
-- [ ] 2.1 Declare the primary comparison: T = 128, B = 6, alpha = 0.1, RB-DP vs best fit-selected comparator on the
+- [x] 2.1 Declare the primary comparison: T = 128, B = 6, alpha = 0.1, RB-DP vs best fit-selected comparator on the
   98-dataset held-out replay. State honestly that it was fixed after the Stage 4 runs.
-- [ ] 2.2 Dataset-level paired bootstrap for the primary comparison (absolute and relative difference).
+- [x] 2.2 Dataset-level paired bootstrap for the primary comparison (absolute and relative difference).
   Pass: interval reported as is; the 1.09% claim is kept if the interval excludes zero.
-- [ ] 2.3 Holm correction over the small family of Stage 4 configurations (8 cells, best comparator). Pass: reported
+- [x] 2.3 Holm correction over the small family of Stage 4 configurations (8 cells, best comparator). Pass: reported
   as a table; the paper's wording matches what survives. The 35-comparison Bonferroni audit stays as exploratory.
 - [~] 2.4 Fresh untouched evaluation set. Optional: run only if a ready source exists; otherwise a stated limitation.
 - [ ] 2.5 Fold the Phase 14 (P5r vs RB-DP) results into the appendix or ledger as supporting evidence.
@@ -61,3 +61,9 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
 ## Log
 
 (Each loop iteration appends: date, item, outcome, commit.)
+
+- 2026-12-11 · 1.1-1.4 · Codex rate-limited until 05:01; fresh-context Claude referee launched instead (results pending).
+- 2026-12-11 · 2.1-2.3 · PASS. `phase13/primary_stats.py` -> `results/phase13/primary_stats.{json,md}`. Primary (T128 B6
+  a.1 vs best): -1.09% [-2.20, -0.13], p = 0.026 (declared post hoc, stated in App. sota). Holm over 7 configs: none
+  survive alone (min adj. p 0.14). Pooled dataset-clustered single test: -0.48% [-0.87, -0.15], p = 0.003, 7/7 point
+  estimates favour RB-DP. Body sentence replaced (uncorrected "significant in k of 8" -> pooled test). Body still 8 pp.
