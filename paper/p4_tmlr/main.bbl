@@ -46,9 +46,9 @@ Fau{\ss}, M., Zoubir, A.~M., and Poor, H.~V.
 \newblock \emph{The Annals of Statistics}, 48\penalty0 (5):\penalty0
   2599--2621, 2020.
 
-\bibitem[Ganguly et~al.(2025)Ganguly, Panaganti, Ghosh, and
+\bibitem[Ganguly et~al.(2025)Ganguly, Ghosh, Panaganti, and
   Wierman]{ganguly2025efficient}
-Ganguly, S., Panaganti, K., Ghosh, A., and Wierman, A.
+Ganguly, S., Ghosh, A., Panaganti, K., and Wierman, A.
 \newblock Efficient policy optimization in robust constrained {MDP}s with
   iteration complexity guarantees.
 \newblock In \emph{Advances in Neural Information Processing Systems 38}, 2025.

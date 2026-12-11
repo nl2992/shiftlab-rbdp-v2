@@ -1,5 +1,7 @@
 # Next action
 
+**Current (2026-12-11):** the live plan is `rbdp/FINALISATION_CHECKLIST.md`; everything below is history.
+
 1. A3 timing campaign is running in the background → `results/a3_campaign_v1.json`. Then write A3/A5 in
    `ENGINEERING_AUDIT.md`.
 2. After the campaign (CPU quiet): D4 bounded test of the value of pending-outcome visibility, comparing V* with a
