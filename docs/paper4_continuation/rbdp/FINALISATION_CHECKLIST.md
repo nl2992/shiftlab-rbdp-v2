@@ -38,7 +38,7 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
 
 ## 3. Robustness
 
-- [ ] 3.1 Misspecification: extend `scripts/.../misspec` to wrong transition, emission and persistence parameters
+- [x] 3.1 Misspecification: extend `scripts/.../misspec` to wrong transition, emission and persistence parameters
   separately (small grid). Pass: risk stays within budget in every cell (guarantee is model-free) and the cost share
   of the correctly specified value of information is reported.
 - [ ] 3.2 Optional: three-state truth fitted by a two-state model, or parameter-uncertainty draws. Skip if slow.
@@ -73,3 +73,6 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
   estimates favour RB-DP. Body sentence replaced (uncorrected "significant in k of 8" -> pooled test). Body still 8 pp.
 - 2026-12-11 · 2.5 · PASS. Phase 14 committed (scripts + results). App. sota paragraph: RB-DP beats repaired IID
   planner P5r at T = 128 (both alpha, CIs exclude 0) and T = 64 alpha .05; T = 64 alpha .1 CI covers 0. G 201->401 shift <= 0.025.
+- 2026-12-11 · 3.1 · PASS. Existing runs already cover transitions (persist_*), emissions and dependence; persist_* rows
+  (60 cells) added to tab:misspec with caption note. Risk within alpha in all cells; cost optimality lost when the
+  planning chain has the wrong dependence sign (both safe planners). Supports 'risk model-free, cost not'.

@@ -942,11 +942,12 @@ $T$ & $B$ & pers $1/4$ & anti $2/3$ & anti $3/4$ & anti $9/10$\\
 \section{Misspecified alternatives}
 \label{app:misspec}
 % Source: docs/paper4_continuation/rbdp/results/misspec_synthetic_v1.jsonl (emit_* rows) and misspec_synthetic_dep_v1.jsonl (scripts/paper4_continuation/rbdp/misspec/run_misspec.py).
-True chains: the five of Table~\ref{tab:e4} (anti $2/3$, $3/4$, $9/10$, asym, pers $1/4$; $e=1/10$, prior $1/2$), with $T=32$, $B\in\{2,3,4\}$, $c\in\{0,1/100\}$, $k=0$, $\alpha=1/10$. Planning chains: the eigenvalue $1-\eta_{01}-\eta_{10}$ multiplied by $1/2$ or $2$ (capped at $\pm0.96$) with the stationary law kept, or the emissions mapped to $1/2+f(e_s-1/2)$ with $f\in\{0.6,1.4\}$. RB-DP (P7), the repaired planner P5r and the unrepaired P5 are planned on the wrong chain; each runs on its own beliefs, and its expected cost is computed exactly on the true chain by a joint recursion over the planning and true beliefs (on the true chain itself this recursion reproduces the solver's cost exactly). Worst-case risk does not depend on the alternative, so P7 and P5r keep risk exactly $\alpha$ in all 120 cells, while P5 exceeds it in 94, by up to $4\alpha$. The oracle plans on the true chain. Table~\ref{tab:misspec} gives the share of the oracle's value of information that each safe planner keeps. RB-DP is cheaper than P5r in 91 cells and equal in 26.
+True chains: the five of Table~\ref{tab:e4} (anti $2/3$, $3/4$, $9/10$, asym, pers $1/4$; $e=1/10$, prior $1/2$), with $T=32$, $B\in\{2,3,4\}$, $c\in\{0,1/100\}$, $k=0$, $\alpha=1/10$. Planning chains: the eigenvalue $1-\eta_{01}-\eta_{10}$ multiplied by $1/2$ or $2$ (capped at $\pm0.96$) with the stationary law kept, or the emissions mapped to $1/2+f(e_s-1/2)$ with $f\in\{0.6,1.4\}$. RB-DP (P7), the repaired planner P5r and the unrepaired P5 are planned on the wrong chain; each runs on its own beliefs, and its expected cost is computed exactly on the true chain by a joint recursion over the planning and true beliefs (on the true chain itself this recursion reproduces the solver's cost exactly). Worst-case risk does not depend on the alternative, so P7 and P5r keep risk exactly $\alpha$ in all 120 cells, while P5 exceeds it in 94, by up to $4\alpha$. The oracle plans on the true chain. Table~\ref{tab:misspec} gives the share of the oracle's value of information that each safe planner keeps. RB-DP is cheaper than P5r in 91 cells and equal in 26. % Source for the switch-rate rows: misspec_synthetic_v1.jsonl (persist_* rows).
+When the switch rates themselves are scaled (60 further cells, last two rows), the planning chain can have the wrong sign of dependence. Cost optimality is then lost: halving the rates leaves both safe planners above never promoting in 18 of 30 cells. The risk guarantee does not depend on the alternative and holds in all 60 cells, while the unrepaired P5 exceeds $\alpha$ in 24. This is the split the theory predicts: the alternative model affects cost only, never risk.
 
 \begin{table}[!htbp]
 \centering
-\caption{Share of the correctly specified RB-DP's value of information kept by RB-DP and P5r planned on a wrong chain: median (minimum) over the 30 cells of each misspecification with positive value of information.}
+\caption{Share of the correctly specified RB-DP's value of information kept by RB-DP and P5r planned on a wrong chain: median (minimum) over the 30 cells of each misspecification with positive value of information. $^\dagger$Both transition rates scaled by $1/2$ or $2$; on anti-persistent chains this weakens, removes or reverses the dependence, so the planning model can be wrong in sign. A negative share means cost above never promoting.}
 \label{tab:misspec}
 \small
 \begin{tabular}{lcc}
@@ -957,6 +958,9 @@ dependence halved & 1.000 (0.779) & 0.581 (0.392)\\
 dependence doubled & 0.853 (0.127) & 0.476 (0.178)\\
 emissions toward $1/2$ & 1.000 (0.889) & 0.578 (0.325)\\
 emissions away from $1/2$ & 1.000 (0.995) & 0.581 (0.286)\\
+\midrule
+switch rates halved$^\dagger$ & $-0.158$ ($-0.900$) & $-0.158$ ($-0.900$)\\
+switch rates doubled$^\dagger$ & 0.332 ($-0.201$) & 0.214 (0.000)\\
 \bottomrule
 \end{tabular}
 \end{table}
