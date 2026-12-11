@@ -42,7 +42,7 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
   separately (small grid). Pass: risk stays within budget in every cell (guarantee is model-free) and the cost share
   of the correctly specified value of information is reported.
 - [ ] 3.2 Optional: three-state truth fitted by a two-state model, or parameter-uncertainty draws. Skip if slow.
-- [ ] 3.3 Computational envelope: table of runtime and peak memory vs (T, B), dense vs sparse, using existing
+- [x] 3.3 Computational envelope: table of runtime and peak memory vs (T, B), dense vs sparse, using existing
   `premium_largeB_sparse_v1.jsonl` / timing records where available; add memory where missing. State the
   exponential-in-B lattice size explicitly.
 - [x] 3.4 Generic risk-grid comparison: use `uniform_grid_baseline_v1.jsonl` (exists) to show the exact lattice vs a
@@ -96,3 +96,6 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
   new result rows (primary stats, phase14, evidence, misspec mixture), test count 178.
 - 2026-12-11 · 4.6 · PASS. 178/178 tests pass (2 min). PDF 43 pp builds, draft markers off, no undefined refs;
   fixed duplicate tab:specs label (longtable header). Body ends p. 8.
+- 2026-12-11 · 3.3 · PASS. `sparse/profile_envelope.py` -> `results/envelope_v1.json`; App. sparse gains tab:envelope.
+  T = 32: dense 134 s / 857 MB at B = 8; sparse 3.3 s / 71 MB at B = 8, 10.1 s / 110 MB at B = 12; L, U agree to
+  7e-15. Text states the lattice is exponential in B and sparse worst case is too (B = 16: 5-70 min per cell).

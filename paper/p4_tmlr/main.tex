@@ -975,6 +975,31 @@ switch rates doubled$^\dagger$ & 0.332 ($-0.201$) & 0.214 (0.000)\\
 % Source: docs/paper4_continuation/rbdp/results/premium_largeB_sparse_v1.jsonl (scripts/paper4_continuation/rbdp/sparse/run_premium_largeB.py; solver src/shiftlab/paper4/risk_budget_dp_sparse.py).
 Each table $V(t,\beta,\cdot,n)$ is convex and piecewise linear on the lattice (Theorem~\ref{thm:lattice}) but has few vertices. The sparse solver stores every belief row by its vertex list and carries out the Bellman step on vertex lists. Belief interpolation and the weights $p_0,p_1$ are evaluated on the union of the two rows' vertices. The query split $\min_{w_0\le w'}p_0V_0(w_0)+p_1V_1(\min(1,2w'-w_0))$ is an infimal convolution: merging the two rows' slope segments (with a flat tail for the clip at 1) gives the unconstrained minimiser, and the split is linear between known lattice candidates (merge boundaries, the points where the causal cap starts or stops binding, and the input vertices), so evaluating it there is exact. The hull vertices of $\min(F_1,F_2)$ are vertices of $F_1$ or $F_2$, so the hull over their union is exact. All values are therefore exact evaluations on the same lattice as the dense solver; only the work per row changes, from $O(2^B)$ to the number of vertices. At $T=32$, $\eta=3/4$, the dense solver takes 186\,s at $B=8$ and 445\,s at $B=9$, the sparse one 3.4\,s and 6.4\,s, and 11\,s at $B=12$; the $B=16$ cells take 5 to 70 minutes (both modes). On 81 cells ($T=12$, $B\le4$, five chains, both modes, $c\in\{0,1/100\}$, and one cell with $k>0$, $\alpha=1/20$) every table entry, root value, exact policy cost and risk agrees with the dense solver to $8\times10^{-15}$, and on the 12 long-horizon cells of Table~\ref{tab:e3} with $B\in\{6,8\}$, $\rhoG$ agrees to $4.3\times10^{-6}$. Rows have at most 8, 58 and 4{,}079 vertices (adaptive mode, $\eta=2/3,3/4,9/10$, $B=16$) against 655{,}361 lattice points. In all 45 cells run ($T\in\{32,64,100\}$; Table~\ref{tab:largeB} shows $T=100$) RB-DP has adaptive risk 0.1000 and $L$--$U$ brackets are at most $1.2\times10^{-3}$ wide in value.
 
+% Source: docs/paper4_continuation/rbdp/results/envelope_v1.json (scripts/paper4_continuation/rbdp/sparse/profile_envelope.py).
+\paragraph{Computational envelope.} The risk lattice has $N_w=10\cdot2^B+1$ points, so the dense solver's time and memory grow exponentially in $B$, and we do not claim otherwise. The sparse solver stores only hull vertices, whose number stays small in practice, so its cost grows far more slowly over the budgets we use (Table~\ref{tab:envelope}; one thread, each solve in a fresh process, peak resident memory of that process). Both solvers return the same $L$ and $U$ to $10^{-14}$ where both run. The worst case of the sparse solver is still exponential in $B$; in the premium runs (both modes, shared machine) $B=16$ took 5 to 70 minutes per cell for $T\in\{32,64,100\}$.
+
+\begin{table}[!htbp]
+\centering
+\caption{Run time and peak memory of dense and sparse RB-DP against the label budget ($T=32$, $\eta=3/4$, $e=1/10$, $\alpha=1/10$, adaptive mode, $G=401$). Last column: certified gap $U-L$ of the sparse solve.}
+\label{tab:envelope}
+\small
+\begin{tabular}{rr rr rr c}
+\toprule
+& & \multicolumn{2}{c}{dense} & \multicolumn{2}{c}{sparse} & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+$B$ & $N_w$ & s & MB & s & MB & $U-L$\\
+\midrule
+1 & 21 & 0.2 & 64 & 0.2 & 45 & 0.0e+00\\
+2 & 41 & 0.5 & 101 & 0.4 & 47 & 1.4e-06\\
+4 & 161 & 3.1 & 262 & 0.7 & 52 & 2.2e-08\\
+6 & 641 & 19.4 & 539 & 1.4 & 53 & 4.1e-09\\
+8 & 2{,}561 & 133.6 & 857 & 3.3 & 71 & 4.3e-08\\
+10 & 10{,}241 & -- & -- & 5.5 & 84 & 1.8e-07\\
+12 & 40{,}961 & -- & -- & 10.1 & 110 & 1.6e-06\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{table}[!htbp]
 \centering
 \caption{Premium for larger label budgets with the sparse solver at $T=100$: relative premium $\rhoG$ and absolute premium $\Gamma$ in units of one round's loss. Same chains and settings as Table~\ref{tab:e3}; the $B=6,8$ entries match it.}
