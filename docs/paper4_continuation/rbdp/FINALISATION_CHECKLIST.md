@@ -56,7 +56,7 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
 - [x] 4.4 Tables reproducible: `make_tables.py` regenerates the tables; numbers in text match result JSONs.
 - [x] 4.5 Anonymised supplement: no names, emails, GitHub URLs or absolute paths in `supplement/`; zip builds.
 - [x] 4.6 Full test suite passes; final PDF builds; body is 8 pages; no draft markers.
-- [ ] 4.7 Final pre-submission review pass on the PDF (wording matches evidence; no overclaiming).
+- [x] 4.7 Final pre-submission review pass on the PDF (wording matches evidence; no overclaiming).
 
 ## Log
 
@@ -99,3 +99,9 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
 - 2026-12-11 · 3.3 · PASS. `sparse/profile_envelope.py` -> `results/envelope_v1.json`; App. sparse gains tab:envelope.
   T = 32: dense 134 s / 857 MB at B = 8; sparse 3.3 s / 71 MB at B = 8, 10.1 s / 110 MB at B = 12; L, U agree to
   7e-15. Text states the lattice is exponential in B and sparse worst case is too (B = 16: 5-70 min per cell).
+- 2026-12-11 · 4.7 · PASS. Fresh reviewer: all numbers match sources; fixed wording. Abstract, contribution 5 and
+  Conclusion now lead with the pooled test (-0.48%, p = 0.003, all 7 configs) and give 1.09% without 'significantly';
+  body says the T = 128 comparison was chosen post hoc and fails Holm alone; 'most comparisons' -> all 36 at
+  T in {64,128}; 'every comparator ran' corrected; per-cell 'significantly' -> 'unadjusted interval excludes zero';
+  Conclusion: matches best at T = 32, beats repaired IID planner at longer horizons. Body ends p. 8. Left as is:
+  body table intervals use 2,000 draws vs 10,000 in App. sota (differ in 3rd decimal).
