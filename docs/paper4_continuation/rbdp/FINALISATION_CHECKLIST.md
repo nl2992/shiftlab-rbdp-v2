@@ -34,7 +34,7 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
 - [x] 2.3 Holm correction over the small family of Stage 4 configurations (8 cells, best comparator). Pass: reported
   as a table; the paper's wording matches what survives. The 35-comparison Bonferroni audit stays as exploratory.
 - [~] 2.4 Fresh untouched evaluation set. Optional: run only if a ready source exists; otherwise a stated limitation.
-- [ ] 2.5 Fold the Phase 14 (P5r vs RB-DP) results into the appendix or ledger as supporting evidence.
+- [x] 2.5 Fold the Phase 14 (P5r vs RB-DP) results into the appendix or ledger as supporting evidence.
 
 ## 3. Robustness
 
@@ -71,3 +71,5 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
   a.1 vs best): -1.09% [-2.20, -0.13], p = 0.026 (declared post hoc, stated in App. sota). Holm over 7 configs: none
   survive alone (min adj. p 0.14). Pooled dataset-clustered single test: -0.48% [-0.87, -0.15], p = 0.003, 7/7 point
   estimates favour RB-DP. Body sentence replaced (uncorrected "significant in k of 8" -> pooled test). Body still 8 pp.
+- 2026-12-11 · 2.5 · PASS. Phase 14 committed (scripts + results). App. sota paragraph: RB-DP beats repaired IID
+  planner P5r at T = 128 (both alpha, CIs exclude 0) and T = 64 alpha .05; T = 64 alpha .1 CI covers 0. G 201->401 shift <= 0.025.
