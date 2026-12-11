@@ -52,7 +52,7 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
 
 - [ ] 4.1 README: finish the uncommitted ICML rewrite (kept as the starting draft); update test count and results.
 - [x] 4.2 `build.sh`, `DRAFT_STATUS.md` (replace with pointer here), folder naming note.
-- [ ] 4.3 Bibliography: every entry resolves (title/venue/year checked), no unused or missing keys.
+- [~] 4.3 Bibliography: every entry resolves (title/venue/year checked), no unused or missing keys.
 - [ ] 4.4 Tables reproducible: `make_tables.py` regenerates the tables; numbers in text match result JSONs.
 - [ ] 4.5 Anonymised supplement: no names, emails, GitHub URLs or absolute paths in `supplement/`; zip builds.
 - [ ] 4.6 Full test suite passes; final PDF builds; body is 8 pages; no draft markers.
@@ -82,3 +82,7 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
   `results/misspec_mixture_v1.jsonl` (script existed, never run).
 - 2026-12-11 · 4.2 · PASS. build.sh header says ICML; DRAFT_STATUS.md now points here (TMLR version kept with date);
   NEXT_ACTION.md points here.
+- 2026-12-11 · 4.3 · PASS w/ limitation. 37 entries = 37 cited, no missing/unused/dupes, 0 BibTeX warnings. The 7
+  entries from 2024-26 checked online (all exist; Ganguly et al. author order fixed to arXiv). Kitamura et al. (ICLR
+  2025) arXiv v5 reportedly retracts its main corollary; we cite it only for its problem formulation, so no change.
+  Pre-2024 classics not individually re-checked.
