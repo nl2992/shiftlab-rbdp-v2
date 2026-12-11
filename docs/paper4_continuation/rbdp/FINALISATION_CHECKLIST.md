@@ -45,7 +45,7 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
 - [ ] 3.3 Computational envelope: table of runtime and peak memory vs (T, B), dense vs sparse, using existing
   `premium_largeB_sparse_v1.jsonl` / timing records where available; add memory where missing. State the
   exponential-in-B lattice size explicitly.
-- [ ] 3.4 Generic risk-grid comparison: use `uniform_grid_baseline_v1.jsonl` (exists) to show the exact lattice vs a
+- [x] 3.4 Generic risk-grid comparison: use `uniform_grid_baseline_v1.jsonl` (exists) to show the exact lattice vs a
   uniform grid. Pass: one appendix table or sentence.
 
 ## 4. Submission package
@@ -76,3 +76,7 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
 - 2026-12-11 · 3.1 · PASS. Existing runs already cover transitions (persist_*), emissions and dependence; persist_* rows
   (60 cells) added to tab:misspec with caption note. Risk within alpha in all cells; cost optimality lost when the
   planning chain has the wrong dependence sign (both safe planners). Supports 'risk model-free, cost not'.
+- 2026-12-11 · 3.4 · PASS (already present). Body para 'Against a uniform risk grid' + App. app:grid: uniform {j/M} grid
+  is costlier than RB-DP in 4-7 of 40 random cells, by up to 19% of VOI. No change needed.
+- 2026-12-11 · 3.2 · running: hedged planner (mixture over transition scales 1/2, 1, 2) on the 40 switch-rate cells,
+  `results/misspec_mixture_v1.jsonl` (script existed, never run).
