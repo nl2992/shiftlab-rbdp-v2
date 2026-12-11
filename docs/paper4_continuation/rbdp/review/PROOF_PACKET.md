@@ -26,3 +26,11 @@ strategy-tree LP agreement ~1e-15); 760 cells / 41,162 value rows checked for la
 **Ask of the human reader:** confirm or reject each "correct" row; in particular Prop. supermart (c), the
 rational-cap paragraph and the proof of Cor. sandwich, which are the newest text (proposed by the model reviewer,
 not independently reviewed).
+
+## Second review (Codex, 2026-12-11)
+
+Reviewed only the newly inserted text. Null definition / subgame risk-to-go: correct. Rational cap: correct.
+Prop. supermart (c): gap-fixable (pointwise minimality on unreachable histories does not follow); fixed to 'almost
+surely under each nu' with a pasting argument via the maximiser of (b). Cor. sandwich lower bound: gap-fixable (the
+grid-computed post-promotion value P also needs a lower-bound argument); fixed by a backward induction showing
+P_hat <= P. All four now reviewed by two different models; the human read (1.5) is still open.

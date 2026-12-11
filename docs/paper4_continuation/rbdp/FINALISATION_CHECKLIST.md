@@ -115,3 +115,5 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
 - 2026-12-11 · final · Advisor pass: last 'significantly' (App. sota Results) -> unadjusted wording; pooled test
   flagged as also post hoc (uses all 7 configs, no selection); abstract '98 to 100 datasets'; hedged para reports
   5/20 losses. ICML 2027 CFP read: 8-page body, Impact Statement not counted, AI Disclosure Statement required (4.8).
+- 2026-12-11 · 1.x · Codex second review of the new proof text: 2 correct, 2 gap-fixable, both fixed (Prop. supermart
+  (c) a.s. under each nu; Cor. sandwich bounds P_hat <= P). Branch pushed; PR #9 opened.
