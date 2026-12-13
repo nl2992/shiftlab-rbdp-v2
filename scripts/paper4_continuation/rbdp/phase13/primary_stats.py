@@ -93,10 +93,38 @@ for c in sorted(fam):
     s = fam[c]
     L.append(f"| {c} | {s['n_datasets']} | {s['diff']:+.3f} [{s['ci'][0]:+.3f}, {s['ci'][1]:+.3f}] | {100*s['rel']:+.2f}% | "
              f"{s['p']:.4f} | {s['p_holm']:.4f} |")
+# Value-of-information framing at the primary configuration: savings over never promoting, and the held-out price of
+# safety on the same windows (RB-DP minus the unrepaired i.i.d.-optimal gate P5, from Phase 14 at G = 201).
+p7 = np.concatenate([np.array(r["cost"]["P7"]) for r in rp])
+nev = np.concatenate([np.array(r["cost"]["never"]) for r in rp])
+best = np.concatenate([np.array(r["cost"][pick(r["exact"], None, PRIMARY[2])]) for r in rp])
+voi = {"never": float(nev.mean()), "rbdp": float(p7.mean()), "savings_rbdp": float((nev - p7).mean())}
+for g, grp in GROUPS.items():
+    c = np.concatenate([np.array(r["cost"][pick(r["exact"], grp, PRIMARY[2])]) for r in rp])
+    voi[g] = dict(savings=float((nev - c).mean()), extra_savings_rel=float((nev - p7).mean() / (nev - c).mean() - 1))
+P14 = RES.parent / "phase14" / "wp1_p5r.jsonl"
+if P14.exists():
+    q = {r["id"]: r for r in map(json.loads, open(P14))
+         if (r["T"], r["B"], r["alpha"]) == PRIMARY and r["status"] == "replayed"}
+    common = [r for r in rp if r["id"] in q]
+    a7 = np.concatenate([np.array(q[r["id"]]["res"]["P7"]["cost"]) for r in common])
+    a5 = np.concatenate([np.array(q[r["id"]]["res"]["P5"]["cost"]) for r in common])
+    prem = float((a7 - a5).mean())
+    voi["phase14_rbdp_mean"] = float(a7.mean())
+    voi["safety_price"] = dict(n_datasets=len(common), per_window=prem, gain_over_best=float((best - p7).mean()),
+                              ratio=float((best - p7).mean() / prem) if prem > 0 else None)
+out["voi_primary"] = voi
 s = out["pooled"]
 L += ["", f"Pooled over the {s['configurations']} configurations ({s['n_datasets']} datasets, clustered by dataset): relative "
       f"difference {100*s['rel']:+.2f}% [{100*s['rel_ci'][0]:+.2f}, {100*s['rel_ci'][1]:+.2f}], p = {s['p']:.4f}; "
       f"point estimate favours RB-DP in {s['negative_point_estimates']} of {s['configurations']} configurations."]
+v = out["voi_primary"]
+L += ["", f"Savings over never promoting at {PRIMARY}: RB-DP {v['savings_rbdp']:.3f}; extra savings relative to each comparator: "
+      + ", ".join(f"{g} {100*v[g]['extra_savings_rel']:+.1f}%" for g in GROUPS)]
+if "safety_price" in v:
+    sp = v["safety_price"]
+    L.append(f"Held-out price of safety (RB-DP - unrepaired i.i.d.-optimal P5, {sp['n_datasets']} datasets): {sp['per_window']:.4f} "
+             f"per window; gain over best comparator {sp['gain_over_best']:.4f}; ratio {sp['ratio']:.1f}x")
 (RES / "primary_stats.md").write_text("\n".join(L) + "\n")
 json.dump(out, open(RES / "primary_stats.json", "w"), indent=1)
 print("\n".join(L))

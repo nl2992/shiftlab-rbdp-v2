@@ -23,3 +23,6 @@ Family: RB-DP minus best fit-selected comparator, 7 configurations, Holm over th
 | (64, 8, 0.1) | 97 | -0.129 [-0.291, +0.018] | -0.48% | 0.0882 | 0.4410 |
 
 Pooled over the 7 configurations (100 datasets, clustered by dataset): relative difference -0.48% [-0.87, -0.15], p = 0.0034; point estimate favours RB-DP in 7 of 7 configurations.
+
+Savings over never promoting at (128, 6, 0.1): RB-DP 18.260; extra savings relative to each comparator: HZ +7.5%, CR +14.0%, WSR +2.1%, SMT +3.9%, ALL +3.3%
+Held-out price of safety (RB-DP - unrepaired i.i.d.-optimal P5, 98 datasets): 0.0228 per window; gain over best comparator 0.5871; ratio 25.8x

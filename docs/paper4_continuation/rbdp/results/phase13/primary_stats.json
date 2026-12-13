@@ -206,5 +206,37 @@
   "p": 0.0034,
   "negative_point_estimates": 7,
   "configurations": 7
+ },
+ "voi_primary": {
+  "never": 71.34066985645933,
+  "rbdp": 53.080239234449756,
+  "savings_rbdp": 18.260430622009572,
+  "HZ": {
+   "savings": 16.97902870813397,
+   "extra_savings_rel": 0.07546968297790402
+  },
+  "CR": {
+   "savings": 16.019248803827754,
+   "extra_savings_rel": 0.1399055502306883
+  },
+  "WSR": {
+   "savings": 17.89239234449761,
+   "extra_savings_rel": 0.020569539859500496
+  },
+  "SMT": {
+   "savings": 17.58207177033493,
+   "extra_savings_rel": 0.03858241853040267
+  },
+  "ALL": {
+   "savings": 17.6733014354067,
+   "extra_savings_rel": 0.033221251204747615
+  },
+  "phase14_rbdp_mean": 53.080239234449756,
+  "safety_price": {
+   "n_datasets": 98,
+   "per_window": 0.022755980861244085,
+   "gain_over_best": 0.587129186602871,
+   "ratio": 25.801093355761076
+  }
  }
 }
