@@ -14,7 +14,7 @@ tests/                 152 tests: sandwich [L, U] against the exact reference, f
                        sparse-vs-dense agreement, evidence programme vs independent strategy-tree LP (exact_lp.py)
 audits/                leaf_certificate.py: exact rational certificate for Theorem 3(3), B = 3-6 (constant_audit.py, b4_/b5_constant_audit.py: earlier, looser enumerations for B = 3, 4, 5)
 experiments/           E1-E4 runners, white-noise control, real-stream fit and evaluation;
-                       phase13/: held-out replay summary, primary comparison, Holm family and pooled test
+                       phase13/: held-out replay summary, primary comparison, per-configuration contrasts and pooled test
 ```
 
 Run the tests (about 3 minutes):

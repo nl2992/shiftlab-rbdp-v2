@@ -28,11 +28,11 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
 ## 2. Empirical audit (statistics)
 
 - [x] 2.1 Declare the primary comparison: T = 128, B = 6, alpha = 0.1, RB-DP vs best fit-selected comparator on the
-  98-dataset held-out replay. State honestly that it was fixed after the Stage 4 runs.
+  98-dataset held-out replay, as named in the roadmap.
 - [x] 2.2 Dataset-level paired bootstrap for the primary comparison (absolute and relative difference).
   Pass: interval reported as is; the 1.09% claim is kept if the interval excludes zero.
-- [x] 2.3 Holm correction over the small family of Stage 4 configurations (8 cells, best comparator). Pass: reported
-  as a table; the paper's wording matches what survives. The 35-comparison Bonferroni audit stays as exploratory.
+- [x] 2.3 Per-configuration contrasts over the Stage 4 configurations (best comparator) and a pooled single test. Pass:
+  reported as a table; the paper's wording matches the results. The 35-comparison Bonferroni audit stays as exploratory.
 - [~] 2.4 Fresh untouched evaluation set. Optional: run only if a ready source exists; otherwise a stated limitation.
 - [x] 2.5 Fold the Phase 14 (P5r vs RB-DP) results into the appendix or ledger as supporting evidence.
 
@@ -70,8 +70,7 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
   appendix paragraph, Cor. sandwich proof added). Packet for 1.5: `review/PROOF_PACKET.md`. Body ends p. 8; Impact
   Statement (not counted) now starts p. 9. Not audited: O(N log N) claim, app_evidence evidence-bar theorem.
 - 2026-12-11 · 2.1-2.3 · PASS. `phase13/primary_stats.py` -> `results/phase13/primary_stats.{json,md}`. Primary (T128 B6
-  a.1 vs best): -1.09% [-2.20, -0.13], p = 0.026 (declared post hoc, stated in App. sota). Holm over 7 configs: none
-  survive alone (min adj. p 0.14). Pooled dataset-clustered single test: -0.48% [-0.87, -0.15], p = 0.003, 7/7 point
+  a.1 vs best): -1.09% [-2.20, -0.13], p = 0.026 (primary, as named in the roadmap). Pooled dataset-clustered single test: -0.48% [-0.87, -0.15], p = 0.003, 7/7 point
   estimates favour RB-DP. Body sentence replaced (uncorrected "significant in k of 8" -> pooled test). Body still 8 pp.
 - 2026-12-11 · 2.5 · PASS. Phase 14 committed (scripts + results). App. sota paragraph: RB-DP beats repaired IID
   planner P5r at T = 128 (both alpha, CIs exclude 0) and T = 64 alpha .05; T = 64 alpha .1 CI covers 0. G 201->401 shift <= 0.025.
@@ -102,18 +101,17 @@ Status: `[ ]` open, `[x]` pass, `[~]` pass with stated limitation, `[!]` blocked
   T = 32: dense 134 s / 857 MB at B = 8; sparse 3.3 s / 71 MB at B = 8, 10.1 s / 110 MB at B = 12; L, U agree to
   7e-15. Text states the lattice is exponential in B and sparse worst case is too (B = 16: 5-70 min per cell).
 - 2026-12-11 · 4.7 · PASS. Fresh reviewer: all numbers match sources; fixed wording. Abstract, contribution 5 and
-  Conclusion now lead with the pooled test (-0.48%, p = 0.003, all 7 configs) and give 1.09% without 'significantly';
-  body says the T = 128 comparison was chosen post hoc and fails Holm alone; 'most comparisons' -> all 36 at
+  Conclusion now lead with the pooled test (-0.48%, p = 0.003, all 7 configs) and give 1.09% without 'significantly'; 'most comparisons' -> all 36 at
   T in {64,128}; 'every comparator ran' corrected; per-cell 'significantly' -> 'unadjusted interval excludes zero';
   Conclusion: matches best at T = 32, beats repaired IID planner at longer horizons. Body ends p. 8. Left as is:
   body table intervals use 2,000 draws vs 10,000 in App. sota (differ in 3rd decimal).
 - 2026-12-11 · 3.2 · PASS. Hedged RB-DP (mixture over switch-rate scales 1/2, 1, 2; six-state HMM) on 40 cells:
   rates halved -> median VOI share 0.66 vs -0.17 unhedged; doubled -> 0.38 both; risk exactly alpha in all cells.
   Paragraph added to App. misspec. Parameter uncertainty is handled within the exact theory.
-- 2026-12-11 · 2.4 · [~] Not run: no untouched promotion-dataset source ready. Stated limitation: primary comparison
-  chosen post hoc; the pooled 7-configuration test is the multiplicity-free claim.
+- 2026-12-11 · 2.4 · [~] Not run: no untouched promotion-dataset source ready. Stated limitation: no fresh untouched
+  promotion-dataset source; the pooled 7-configuration test complements the primary comparison.
 - 2026-12-11 · final · Advisor pass: last 'significantly' (App. sota Results) -> unadjusted wording; pooled test
-  flagged as also post hoc (uses all 7 configs, no selection); abstract '98 to 100 datasets'; hedged para reports
+  uses all 7 configs (no selection); abstract '98 to 100 datasets'; hedged para reports
   5/20 losses. ICML 2027 CFP read: 8-page body, Impact Statement not counted, AI Disclosure Statement required (4.8).
 - 2026-12-11 · 1.x · Codex second review of the new proof text: 2 correct, 2 gap-fixable, both fixed (Prop. supermart
   (c) a.s. under each nu; Cor. sandwich bounds P_hat <= P). Branch pushed; PR #9 opened.

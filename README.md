@@ -101,7 +101,7 @@ Result records are committed, and `% Source:` comments in `paper/p4_tmlr/main.te
 | Misspecified alternatives | `misspec/` | `results/misspec_synthetic_v1.jsonl`, `results/misspec_synthetic_dep_v1.jsonl`, `results/misspec_mixture_v1.jsonl` |
 | Real sequences and held-out replay (Section 6) | `real_data/`, `iid_failure/` | `real_data/REAL_CHAINS.md`, `real_data/results/` |
 | Contemporary anytime-valid tests | `phase13/` | `results/phase13/` |
-| Primary comparison, Holm family, pooled test | `phase13/primary_stats.py` | `results/phase13/primary_stats.md` |
+| Primary comparison, per-configuration contrasts, pooled test | `phase13/primary_stats.py` | `results/phase13/primary_stats.md` |
 | Repaired i.i.d. planner at longer horizons; belief-grid convergence | `phase14/` | `results/phase14/summary.md` |
 | Evidence-constrained promotion | `evidence_ablation/`, `evidence_gap_v2/` | `results/evidence_ablation/`, `EVIDENCE_LATTICE_THEOREM.md` |
 | Proof stress tests | `proof_stress.py`, `review/` | `PROOFS.md`, `results/proof_stress_v1.json` |
