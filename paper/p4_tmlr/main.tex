@@ -276,12 +276,6 @@ For every $B\le6$ and $\eta\in\{2/3,3/4,9/10\}$, $\rhoG(T)$ stays positive and f
 % Source: docs/paper4_continuation/rbdp/results/kstate_premium_v{1,2}.jsonl (scripts/paper4_continuation/rbdp/kstate/).
 \paragraph{Three and four hidden states.} We solved cyclic chains with three and four regimes exactly on the reachable beliefs (121 cells, $B\le4$, $T\le100$; Table~\ref{tab:kstate}). The premium is positive in every cell ($\rhoG$ from 0.058 to 0.50). With three regimes and $B\le2$ the absolute premium $\Gamma$ changes by at most $1.2\times10^{-5}$ from $T=48$ to 64 for every $\eta$. The i.i.d.-optimal policy has adaptive risk $2\alpha$ to $4\alpha$ in every cell and RB-DP has $\alpha$.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.78\linewidth]{figures/fig_real.pdf}
-\caption{Evaluation on real-world sequences: no causal-safe policy exceeds the adaptive budget, at least one i.i.d.-calibrated policy does on 40 of 44 chains, and RB-DP matches the cheapest safe policy. (a) Cross-domain evaluation: for each of the 44 fitted chains, the largest worst-case adaptive risk over the 12 settings, in units of $\alpha$ (log scale); numbers count the chains at each value. Policies as in Section~\ref{sec:panel} (cal.: recalibrated). (b) Held-out replay in model promotion: mean realised cost per window of the safe policies with 95\% window-bootstrap intervals; P4c (15.83) and the textbook mSPRT P8 (18.00) are off the scale.}
-\label{fig:real}
-\end{figure*}
 
 \paragraph{Safe baselines.}
 \label{sec:e4}
@@ -296,6 +290,13 @@ On 40 synthetic cells no safe baseline beats RB-DP: the repaired i.i.d.\ policy 
 
 The reduction, lattice and premium results need only a binary stream, a hidden-Markov alternative and a cap on the null's win probability. The primary evidence is model promotion, the setting that motivates the paper: held-out replay on 100 of 114 promotion datasets (Section~\ref{sec:replay}), then a matched-risk comparison with contemporary sequential tests (Section~\ref{sec:contemporary}). A supporting panel of 44 structured sequences then validates the mechanism across domains (Section~\ref{sec:panel}).
 
+\begin{figure*}[!htbp]
+\centering
+\includegraphics[width=0.66\linewidth]{figures/fig_gap.pdf}
+\caption{RB-DP is cheaper than contemporary anytime-valid tests at matched adaptive risk, and the gap grows with label budget and horizon. (a) Share of the 528 cross-domain settings in which RB-DP is strictly cheaper than the best calibrated comparator (fit-selected over all 21 variants), which grows with $B$; in the others they tie. (b) Held-out replay at $\alpha=1/10$: RB-DP minus each method's fit-selected variant, mean realised cost per window, with dataset-clustered 95\% bootstrap intervals; datasets in parentheses ($B=8$ coverage capped by run time; the datasets differ across configurations). Table~\ref{tab:sota64} also gives $\alpha=1/20$.}
+\label{fig:gap}
+\end{figure*}
+
 
 \subsection{Held-out replay in model promotion}
 \label{sec:replay}
@@ -308,7 +309,7 @@ The replay runs calibrated policies on real label sequences from model promotion
 % Source: docs/paper4_continuation/rbdp/real_data/results/safety_cost_summary.json (safety_cost_summary.py).
 \paragraph{Safety is nearly free here.} On 91 of the 102 datasets the i.i.d.-optimal policy already has adaptive risk at most $\alpha$ and $\rhoG\le10^{-3}$. On the other 11 its adaptive risk is $1.5\alpha$ to $4\alpha$, and RB-DP brings it back to $\alpha$ for an extra cost $\Gamma\le0.013$ per window, under 0.2\% of the cost of never promoting. Relative to the value of information it is 2\% to 51\%, the large shares on streams with at most 0.026 to lose.
 
-RB-DP's pooled realised cost is 13.799 per window. The difference from the best safe baseline, the repaired planner P5r, is $+0.0005$, with 95\% interval $[-0.009,0.009]$ (Figure~\ref{fig:real}b and Table~\ref{tab:replay} in Appendix~\ref{app:extra}). RB-DP is cheaper than P1, P6, P4c and the textbook mSPRT, with paired 95\% intervals excluding zero. Its point estimate is below those of P2, P3c and the calibrated mSPRT P8c (13.838). The i.i.d.-calibrated policies close in cost break the adaptive budget, on 21 (P3) and 5 (P5) datasets. In expected cost under each fitted model, RB-DP is at or below the best safe baseline on all 100 datasets.
+RB-DP's pooled realised cost is 13.799 per window. RB-DP matches the best safe baseline, the repaired planner P5r, to within $0.0005$ (95\% interval $[-0.009,0.009]$) (Figure~\ref{fig:real}b and Table~\ref{tab:replay} in the appendix). RB-DP is cheaper than P1, P6, P4c and the textbook mSPRT, with paired 95\% intervals excluding zero. Its point estimate is below those of P2, P3c and the calibrated mSPRT P8c (13.838). The i.i.d.-calibrated policies close in cost break the adaptive budget, on 21 (P3) and 5 (P5) datasets. In expected cost under each fitted model, RB-DP is at or below the best safe baseline on all 100 datasets.
 
 % Source: docs/paper4_continuation/rbdp/real_data/results/phase12a_cluster.md and phase12b_summary.md.
 \paragraph{Robustness.} Changing one factor at a time ($B=6$, $T\in\{64,128\}$, $k\in\{0.05,0.2\}$, three misspecified planning models), RB-DP keeps adaptive risk $\alpha$ while the unrepaired i.i.d.\ planner reaches $6.25\alpha$. Its margin over P5r grows with budget and horizon: 0.051 per dataset at $B=6$ ($[0.009,0.102]$) and 0.33 at $T=128$ ($[-0.01,0.75]$); elsewhere within 0.02 (Table~\ref{tab:robust}).
@@ -340,7 +341,7 @@ Best fit-selected & 53.667 & $-0.587$ & [$-1.195$, $-0.098$]\\
 \end{tabular}
 \end{table}
 
-\paragraph{Fitted model and held-out labels.} RB-DP's fitted-model cost is optimal up to the certified bounds of Corollary~\ref{cor:sandwich}; in the 528 cross-domain settings no calibrated comparator is cheaper, and RB-DP is strictly cheaper in 134. On held-out labels at $T=128$, $B=6$ and $\alpha=0.1$, RB-DP's mean realised cost is 1.09\% below the best fit-selected comparator's, a difference of $-0.587$ $[-1.195,-0.098]$ (Table~\ref{tab:main_contemporary}); at $\alpha=0.05$ it is $-0.391$ $[-0.729,-0.077]$. RB-DP's mean is the lowest of all 44 policies at $T=32$, and it is below every fit-selected comparator in all 36 comparisons at $T\in\{64,128\}$. Pooled over the seven longer-horizon configurations with a best fit-selected comparator, one dataset-clustered test gives RB-DP a 0.48\% lower cost (95\% interval 0.15\% to 0.87\%, $p=0.003$), in favour of RB-DP in all seven (Appendix~\ref{app:sota}, Figure~\ref{fig:gap}).
+\paragraph{Fitted model and held-out labels.} RB-DP's fitted-model cost is optimal up to the certified bounds of Corollary~\ref{cor:sandwich}; in the 528 cross-domain settings no calibrated comparator is cheaper, and RB-DP is strictly cheaper in 134. Figure~\ref{fig:gap} summarises the held-out result. At $T=128$, $B=6$ and $\alpha=0.1$, RB-DP's mean realised cost is 1.09\% below the best fit-selected comparator's, a difference of $-0.587$ $[-1.195,-0.098]$ (Table~\ref{tab:main_contemporary}); at $\alpha=0.05$ it is $-0.391$ $[-0.729,-0.077]$. RB-DP's mean is the lowest of all 44 policies at $T=32$, and it is below every fit-selected comparator in all 36 comparisons at $T\in\{64,128\}$. Pooled over the seven longer-horizon configurations with a best fit-selected comparator, one dataset-clustered test gives RB-DP a 0.48\% lower cost (95\% interval 0.15\% to 0.87\%, $p=0.003$), in favour of RB-DP in all seven (Appendix~\ref{app:sota}, Figure~\ref{fig:gap}).
 
 % Source: docs/paper4_continuation/rbdp/results/evidence_ablation/{summary.json,multiplicity.json}; tables in app:evablation.
 \paragraph{Requiring a label.} Unrestricted RB-DP promotes before any label in 6.6\% to 9.1\% of held-out cases; requiring one label first keeps the programme exact (Theorem~\ref{thm:evlattice}), keeps at least 99.99\% of the fitted VOI and changes the mean held-out cost by at most 0.04\% (exploratory ablation). With the rule on every method, RB-DP stays below every comparator at $B\le6$, and in Table~\ref{tab:main_contemporary} the difference from the best fit-selected one is $-0.570$ $[-1.190,-0.079]$ (Appendix~\ref{app:evablation}).
@@ -1092,12 +1093,6 @@ $T$ & $B$ & $\alpha$ & datasets & RB-DP cost & HZ & CR & WSR & SMT & best of all
 % Source: docs/paper4_continuation/rbdp/results/phase14/summary.md (scripts/paper4_continuation/rbdp/phase14/).
 \paragraph{Repaired i.i.d.\ planner at longer horizons.} At $T=32$ the repaired i.i.d.\ planner P5r ties RB-DP on held-out windows (Table~\ref{tab:replay}). At $B=6$ and longer horizons it does not: RB-DP minus P5r (lexicographic repair, window-pooled, dataset-clustered 95\% interval) is $-0.039$ $[-0.073,-0.009]$ at $T=64$, $\alpha=0.05$; $-0.035$ $[-0.084,0.008]$ at $T=64$, $\alpha=0.1$; $-0.318$ $[-0.810,-0.015]$ at $T=128$, $\alpha=0.05$; and $-0.462$ $[-1.012,-0.073]$ at $T=128$, $\alpha=0.1$. Refining RB-DP's belief grid from 201 to 401 points moves its mean held-out cost by at most 0.025 per window, with every 95\% interval covering zero, and the unrepaired i.i.d.\ planner breaks the adaptive budget on 11 to 24 of the 98--100 datasets, up to $20\alpha$. The safety premium paid by repairing an i.i.d.\ policy after the fact therefore grows with the horizon, while RB-DP plans for it.
 
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=0.98\linewidth]{figures/fig_gap.pdf}
-\caption{RB-DP against the contemporary tests by label budget and horizon. (a) Share of the 528 cross-domain settings in which RB-DP is strictly cheaper than the best calibrated comparator (fit-selected over all 21 variants), which grows with $B$; in the others they tie. (b) Held-out replay at $\alpha=1/10$: RB-DP minus each method's fit-selected variant, mean realised cost per window, with dataset-clustered 95\% bootstrap intervals; datasets in parentheses ($B=8$ coverage capped by run time; the datasets differ across configurations). Table~\ref{tab:sota64} also gives $\alpha=1/20$.}
-\label{fig:gap}
-\end{figure}
 
 \section{Replay robustness}
 \label{app:replay12}
@@ -1246,6 +1241,14 @@ across 100 datasets.
 
 \section{Real-stream details}
 \label{app:realdetails}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig_real.pdf}
+\caption{Evaluation on real-world sequences: no causal-safe policy exceeds the adaptive budget, at least one i.i.d.-calibrated policy does on 40 of 44 chains, and RB-DP matches the cheapest safe policy. (a) Cross-domain evaluation: for each of the 44 fitted chains, the largest worst-case adaptive risk over the 12 settings, in units of $\alpha$ (log scale); numbers count the chains at each value. Policies as in Section~\ref{sec:panel} (cal.: recalibrated). (b) Held-out replay in model promotion: mean realised cost per window of the safe policies with 95\% window-bootstrap intervals; P4c (15.83) and the textbook mSPRT P8 (18.00) are off the scale.}
+\label{fig:real}
+\end{figure}
+
 
 \paragraph{Sources.} Texts are public-domain books from Project Gutenberg (ebook numbers in parentheses), read as vowel (1) / consonant (0) streams of 3{,}000 letters: English (1342), French (78027), German (78079), Spanish (61851), Italian (61885), Portuguese (62383), Dutch (76280), Swedish (65580), Danish (24747), Finnish (78071), Hungarian (41504), Polish (31536), Czech (13083), Latin (227), Romanian (35323), Catalan (78123), Esperanto (78054), Welsh (9842), Afrikaans (16543), Breton (23685), Galician (59037), Interlingua (15949) and Estonian (44217). The last five come from the second screen, where the book was fixed by rule before any fit: the most popular plain-text book for the language in the Gutendex catalogue, read at letters 2000 to 5000. Proteins are UniProt sequences read as hydrophobic/polar streams: elastin from human (P15502), cow (P04985), chicken (P07916) and sheep (P11547), and spidroin-2 from \emph{Trichonephila clavipes} (P46804). The geyser streams are waiting times above 70 minutes in the \texttt{faithful}~\citep{azzalini1990faithful} and \texttt{geyser} datasets of the R packages \texttt{datasets} and \texttt{MASS}. The two further geyser streams come from the GeyserTimes archive (\texttt{geysertimes.org/archive/geysers}, per-geyser eruption files for Old Faithful and Grand): the stream is 1 when an inter-eruption interval exceeds the median of the first 3{,}000 used intervals. We keep only eruptions whose primary ID equals the eruption ID, that are not approximated (A=0) and not questionable (q=0), and we drop intervals longer than three times the geyser's median interval, since they span unobserved eruptions; Old Faithful is restricted to eruptions from 1 January 2020 on, an independent recent recording of the same geyser. Promotion streams are challenger-wins indicators on disagreement rounds of cached paired 0/1 losses from chronological incumbent/challenger runs (3{,}000 disagreement rounds each). The underlying tables are public: \texttt{openml\_ldpa} is OpenML data id 1483 (localisation data for person activity); \texttt{appliances} is the UCI Appliances Energy Prediction data; \texttt{beijing\_pm25} is UCI Beijing PM2.5 (id 381); PM2.5 Shanghai and Shenyang come from UCI PM2.5 Data of Five Chinese Cities (id 394); the electricity meters come from UCI ElectricityLoadDiagrams20112014 (id 321); Tetouan power zone 1 is UCI Tetouan City Power Consumption (id 849); \texttt{FOREX aud/sgd} is the hourly close series on OpenML (data id 41762); \texttt{covtype} is the UCI Covertype data (\texttt{covtype.data.gz}) in its published row order; and Elec2 is the New South Wales electricity data on OpenML (\texttt{electricity}, data id 151).
 
